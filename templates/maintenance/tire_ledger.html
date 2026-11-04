@@ -133,7 +133,7 @@
             </td>
             <td class="py-3 px-3">
               {% if item.vehicle_id %}
-                <a href="{% url 'admin-vehicle-detail-360' item.vehicle_id %}" class="font-bold text-blue-600 dark:text-blue-400 hover:underline">
+                <a href="{% url 'fleet-vehicle-detail' item.vehicle_id %}" class="font-bold text-blue-600 dark:text-blue-400 hover:underline">
                   {{ item.vehicle_reg }}
                 </a>
               {% else %}

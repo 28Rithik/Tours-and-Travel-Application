@@ -313,6 +313,7 @@ class MechanicLaborLog(models.Model):
 
 		total_labor = sum(log.labor_cost for log in self.service_record.labor_logs.all())
 		self.service_record.labor_charges = total_labor
+		self.service_record.save(update_fields=['labor_charges'])
 		self.service_record.recalculate_totals()
 		return self.labor_cost
 

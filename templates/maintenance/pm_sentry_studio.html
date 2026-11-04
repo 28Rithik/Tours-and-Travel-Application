@@ -219,7 +219,7 @@
           {% for item in forecast_list %}
           <tr class="hover:bg-gray-50/80 dark:hover:bg-gray-700/40 transition-colors">
             <td class="py-3 px-3 font-bold text-gray-900 dark:text-white">
-              <a href="{% url 'admin-vehicle-detail-360' item.vehicle_id %}" class="hover:underline text-blue-600 dark:text-blue-400">
+              <a href="{% url 'fleet-vehicle-detail' item.vehicle_id %}" class="hover:underline text-blue-600 dark:text-blue-400">
                 {{ item.vehicle_reg }}
               </a>
               <div class="text-[11px] font-normal text-gray-500">{{ item.vehicle_model }}</div>

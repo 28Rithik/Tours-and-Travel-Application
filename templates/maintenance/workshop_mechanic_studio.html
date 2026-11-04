@@ -1,176 +1,8 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Workshop Mechanic Studio & QR Barcode Parts Checkout | TravelERP
-  <!-- Clock In Modal -->
-  <div id="clockInModal" class="modal-backdrop">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div class="modal-title"><i class="fa-solid fa-clock text-blue-600"></i> Clock In Technician</div>
-        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('clockInModal')">&times;</button>
-      </div>
-      <div class="modal-body">
-        <input type="hidden" id="clockInJobCardId">
-        <div class="form-group">
-          <label class="form-label">Technician / Mechanic Name</label>
-          <input type="text" id="clockInMechanicName" class="form-input" placeholder="e.g. Lead Tech R. Kannan" value="{{ request.user.get_full_name|default:request.user.username }}">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Task Scope / Description</label>
-          <input type="text" id="clockInTaskDesc" class="form-input" placeholder="e.g. Front brake pads replacement & disc skim" value="General Inspection & PM Routine">
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-outline" onclick="closeModal('clockInModal')">Cancel</button>
-        <button type="button" class="btn btn-primary" onclick="submitClockIn()">
-          <i class="fa-solid fa-play"></i> Start Labor Session
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    function openClockInModal(jcId) {
-      document.getElementById('clockInJobCardId').value = jcId;
-      openModal('clockInModal');
-    }
-
-    async function submitClockIn() {
-      const jcId = document.getElementById('clockInJobCardId').value;
-      const tech = document.getElementById('clockInMechanicName').value;
-      const task = document.getElementById('clockInTaskDesc').value;
-
-      try {
-        const res = await fetch(`/maintenance/api/job-card/${jcId}/clock-in/`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-CSRFToken': getCsrfToken()
-          },
-          body: JSON.stringify({ mechanic_name: tech, task_description: task })
-        });
-        const data = await res.json();
-        if (data.success) {
-          showToast(data.message);
-          closeModal('clockInModal');
-          setTimeout(() => { window.location.reload(); }, 500);
-        } else {
-          showToast(data.message, true);
-        }
-      } catch (err) {
-        showToast('Clock in failed: ' + err.message, true);
-      }
-    }
-
-    async function executeClockOut(logId) {
-      if (!confirm('Clock out this technician labor session? Total hours will be calculated and added to Job Card labor charges.')) return;
-      try {
-        const res = await fetch(`/maintenance/api/labor-log/${logId}/clock-out/`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-CSRFToken': getCsrfToken()
-          }
-        });
-        const data = await res.json();
-        if (data.success) {
-          showToast(data.message);
-          setTimeout(() => { window.location.reload(); }, 500);
-        } else {
-          showToast(data.message, true);
-        }
-      } catch (err) {
-        showToast('Clock out failed: ' + err.message, true);
-      }
-    }
-  </script>
-
-{% endblock %}
-{% block header_title %}Workshop Mechanic Studio
-  <!-- Clock In Modal -->
-  <div id="clockInModal" class="modal-backdrop">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div class="modal-title"><i class="fa-solid fa-clock text-blue-600"></i> Clock In Technician</div>
-        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('clockInModal')">&times;</button>
-      </div>
-      <div class="modal-body">
-        <input type="hidden" id="clockInJobCardId">
-        <div class="form-group">
-          <label class="form-label">Technician / Mechanic Name</label>
-          <input type="text" id="clockInMechanicName" class="form-input" placeholder="e.g. Lead Tech R. Kannan" value="{{ request.user.get_full_name|default:request.user.username }}">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Task Scope / Description</label>
-          <input type="text" id="clockInTaskDesc" class="form-input" placeholder="e.g. Front brake pads replacement & disc skim" value="General Inspection & PM Routine">
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-outline" onclick="closeModal('clockInModal')">Cancel</button>
-        <button type="button" class="btn btn-primary" onclick="submitClockIn()">
-          <i class="fa-solid fa-play"></i> Start Labor Session
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    function openClockInModal(jcId) {
-      document.getElementById('clockInJobCardId').value = jcId;
-      openModal('clockInModal');
-    }
-
-    async function submitClockIn() {
-      const jcId = document.getElementById('clockInJobCardId').value;
-      const tech = document.getElementById('clockInMechanicName').value;
-      const task = document.getElementById('clockInTaskDesc').value;
-
-      try {
-        const res = await fetch(`/maintenance/api/job-card/${jcId}/clock-in/`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-CSRFToken': getCsrfToken()
-          },
-          body: JSON.stringify({ mechanic_name: tech, task_description: task })
-        });
-        const data = await res.json();
-        if (data.success) {
-          showToast(data.message);
-          closeModal('clockInModal');
-          setTimeout(() => { window.location.reload(); }, 500);
-        } else {
-          showToast(data.message, true);
-        }
-      } catch (err) {
-        showToast('Clock in failed: ' + err.message, true);
-      }
-    }
-
-    async function executeClockOut(logId) {
-      if (!confirm('Clock out this technician labor session? Total hours will be calculated and added to Job Card labor charges.')) return;
-      try {
-        const res = await fetch(`/maintenance/api/labor-log/${logId}/clock-out/`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-CSRFToken': getCsrfToken()
-          }
-        });
-        const data = await res.json();
-        if (data.success) {
-          showToast(data.message);
-          setTimeout(() => { window.location.reload(); }, 500);
-        } else {
-          showToast(data.message, true);
-        }
-      } catch (err) {
-        showToast('Clock out failed: ' + err.message, true);
-      }
-    }
-  </script>
-
-{% endblock %}
+{% block title %}Workshop Mechanic Studio & QR Barcode Parts Checkout | TravelERP{% endblock %}
+{% block header_title %}Workshop Mechanic Studio{% endblock %}
 
 {% block breadcrumbs %}
 <div class="px-4 py-2 border-b border-gray-200 dark:border-gray-800 text-xs text-gray-500 dark:text-gray-400 flex items-center gap-2">
@@ -180,90 +12,6 @@
     <span>/</span>
     <span class="text-gray-900 dark:text-white font-semibold">Workshop Mechanic Studio</span>
 </div>
-
-  <!-- Clock In Modal -->
-  <div id="clockInModal" class="modal-backdrop">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div class="modal-title"><i class="fa-solid fa-clock text-blue-600"></i> Clock In Technician</div>
-        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('clockInModal')">&times;</button>
-      </div>
-      <div class="modal-body">
-        <input type="hidden" id="clockInJobCardId">
-        <div class="form-group">
-          <label class="form-label">Technician / Mechanic Name</label>
-          <input type="text" id="clockInMechanicName" class="form-input" placeholder="e.g. Lead Tech R. Kannan" value="{{ request.user.get_full_name|default:request.user.username }}">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Task Scope / Description</label>
-          <input type="text" id="clockInTaskDesc" class="form-input" placeholder="e.g. Front brake pads replacement & disc skim" value="General Inspection & PM Routine">
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-outline" onclick="closeModal('clockInModal')">Cancel</button>
-        <button type="button" class="btn btn-primary" onclick="submitClockIn()">
-          <i class="fa-solid fa-play"></i> Start Labor Session
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    function openClockInModal(jcId) {
-      document.getElementById('clockInJobCardId').value = jcId;
-      openModal('clockInModal');
-    }
-
-    async function submitClockIn() {
-      const jcId = document.getElementById('clockInJobCardId').value;
-      const tech = document.getElementById('clockInMechanicName').value;
-      const task = document.getElementById('clockInTaskDesc').value;
-
-      try {
-        const res = await fetch(`/maintenance/api/job-card/${jcId}/clock-in/`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-CSRFToken': getCsrfToken()
-          },
-          body: JSON.stringify({ mechanic_name: tech, task_description: task })
-        });
-        const data = await res.json();
-        if (data.success) {
-          showToast(data.message);
-          closeModal('clockInModal');
-          setTimeout(() => { window.location.reload(); }, 500);
-        } else {
-          showToast(data.message, true);
-        }
-      } catch (err) {
-        showToast('Clock in failed: ' + err.message, true);
-      }
-    }
-
-    async function executeClockOut(logId) {
-      if (!confirm('Clock out this technician labor session? Total hours will be calculated and added to Job Card labor charges.')) return;
-      try {
-        const res = await fetch(`/maintenance/api/labor-log/${logId}/clock-out/`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-CSRFToken': getCsrfToken()
-          }
-        });
-        const data = await res.json();
-        if (data.success) {
-          showToast(data.message);
-          setTimeout(() => { window.location.reload(); }, 500);
-        } else {
-          showToast(data.message, true);
-        }
-      } catch (err) {
-        showToast('Clock out failed: ' + err.message, true);
-      }
-    }
-  </script>
-
 {% endblock %}
 
 {% block extra_head %}
@@ -967,90 +715,6 @@
       100% { top: 80%; }
     }
   </style>
-
-  <!-- Clock In Modal -->
-  <div id="clockInModal" class="modal-backdrop">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div class="modal-title"><i class="fa-solid fa-clock text-blue-600"></i> Clock In Technician</div>
-        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('clockInModal')">&times;</button>
-      </div>
-      <div class="modal-body">
-        <input type="hidden" id="clockInJobCardId">
-        <div class="form-group">
-          <label class="form-label">Technician / Mechanic Name</label>
-          <input type="text" id="clockInMechanicName" class="form-input" placeholder="e.g. Lead Tech R. Kannan" value="{{ request.user.get_full_name|default:request.user.username }}">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Task Scope / Description</label>
-          <input type="text" id="clockInTaskDesc" class="form-input" placeholder="e.g. Front brake pads replacement & disc skim" value="General Inspection & PM Routine">
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-outline" onclick="closeModal('clockInModal')">Cancel</button>
-        <button type="button" class="btn btn-primary" onclick="submitClockIn()">
-          <i class="fa-solid fa-play"></i> Start Labor Session
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    function openClockInModal(jcId) {
-      document.getElementById('clockInJobCardId').value = jcId;
-      openModal('clockInModal');
-    }
-
-    async function submitClockIn() {
-      const jcId = document.getElementById('clockInJobCardId').value;
-      const tech = document.getElementById('clockInMechanicName').value;
-      const task = document.getElementById('clockInTaskDesc').value;
-
-      try {
-        const res = await fetch(`/maintenance/api/job-card/${jcId}/clock-in/`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-CSRFToken': getCsrfToken()
-          },
-          body: JSON.stringify({ mechanic_name: tech, task_description: task })
-        });
-        const data = await res.json();
-        if (data.success) {
-          showToast(data.message);
-          closeModal('clockInModal');
-          setTimeout(() => { window.location.reload(); }, 500);
-        } else {
-          showToast(data.message, true);
-        }
-      } catch (err) {
-        showToast('Clock in failed: ' + err.message, true);
-      }
-    }
-
-    async function executeClockOut(logId) {
-      if (!confirm('Clock out this technician labor session? Total hours will be calculated and added to Job Card labor charges.')) return;
-      try {
-        const res = await fetch(`/maintenance/api/labor-log/${logId}/clock-out/`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-CSRFToken': getCsrfToken()
-          }
-        });
-        const data = await res.json();
-        if (data.success) {
-          showToast(data.message);
-          setTimeout(() => { window.location.reload(); }, 500);
-        } else {
-          showToast(data.message, true);
-        }
-      } catch (err) {
-        showToast('Clock out failed: ' + err.message, true);
-      }
-    }
-  </script>
-
 {% endblock %}
 
 {% block content %}
@@ -1304,7 +968,7 @@
                   <span>Mechanic Labor Session Tracker</span>
                   <span style="font-size: 10px; background: #e0f2fe; color: #0369a1; padding: 2px 7px; border-radius: 9999px; font-weight: 700;">₹250/hr Base Bay Rate</span>
                 </div>
-                <button type="button" class="btn btn-primary btn-sm" onclick="openClockInModal('{{ active_job_card.id }}')">
+                <button type="button" class="btn btn-primary btn-sm" onclick="openModal('clockInModal')">
                   <i class="fa-solid fa-clock"></i> Clock In Technician
                 </button>
               </div>
@@ -1924,24 +1588,24 @@
 </div>
 
   <!-- Clock In Modal -->
-  <div id="clockInModal" class="modal-backdrop">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div class="modal-title"><i class="fa-solid fa-clock text-blue-600"></i> Clock In Technician</div>
-        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('clockInModal')">&times;</button>
+  <div class="modal-overlay" id="clockInModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3><i class="fa-solid fa-clock" style="color:var(--primary);"></i> Clock In Technician</h3>
+        <button style="background:none; border:none; font-size:1.1rem; cursor:pointer;" onclick="closeModal('clockInModal')">&times;</button>
       </div>
       <div class="modal-body">
-        <input type="hidden" id="clockInJobCardId">
+        <input type="hidden" id="clockInJobCardId" value="{{ active_job_card.id }}">
         <div class="form-group">
-          <label class="form-label">Technician / Mechanic Name</label>
-          <input type="text" id="clockInMechanicName" class="form-input" placeholder="e.g. Lead Tech R. Kannan" value="{{ request.user.get_full_name|default:request.user.username }}">
+          <label>Technician / Mechanic Name</label>
+          <input type="text" id="clockInMechanicName" class="form-control" placeholder="e.g. Lead Tech R. Kannan" value="{{ request.user.get_full_name|default:request.user.username }}">
         </div>
-        <div class="form-group">
-          <label class="form-label">Task Scope / Description</label>
-          <input type="text" id="clockInTaskDesc" class="form-input" placeholder="e.g. Front brake pads replacement & disc skim" value="General Inspection & PM Routine">
+        <div class="form-group" style="margin-top:12px;">
+          <label>Task Scope / Description</label>
+          <input type="text" id="clockInTaskDesc" class="form-control" placeholder="e.g. Front brake pads replacement & disc skim" value="General Inspection & PM Routine">
         </div>
       </div>
-      <div class="modal-footer">
+      <div class="modal-foot">
         <button type="button" class="btn btn-outline" onclick="closeModal('clockInModal')">Cancel</button>
         <button type="button" class="btn btn-primary" onclick="submitClockIn()">
           <i class="fa-solid fa-play"></i> Start Labor Session
@@ -1951,11 +1615,6 @@
   </div>
 
   <script>
-    function openClockInModal(jcId) {
-      document.getElementById('clockInJobCardId').value = jcId;
-      openModal('clockInModal');
-    }
-
     async function submitClockIn() {
       const jcId = document.getElementById('clockInJobCardId').value;
       const tech = document.getElementById('clockInMechanicName').value;
