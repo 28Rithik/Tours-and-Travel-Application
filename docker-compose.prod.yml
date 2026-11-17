@@ -22,9 +22,11 @@ volumes:
     name: travelerp_backups_volume
 
 services:
+
   # ----------------------------------------------------------------------------
   # 1. TravelERP Core ASGI Web Application (Django + Channels + Daphne/Gunicorn)
   # ----------------------------------------------------------------------------
+
   web:
     build:
       context: .
@@ -90,7 +92,7 @@ services:
     networks:
       - travelerp_network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U travel_gis_user -d travel_erp_gis"]
+      test: [ "CMD-SHELL", "pg_isready -U travel_gis_user -d travel_erp_gis" ]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -108,7 +110,7 @@ services:
     networks:
       - travelerp_network
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: [ "CMD", "redis-cli", "ping" ]
       interval: 10s
       timeout: 3s
       retries: 5
@@ -134,7 +136,7 @@ services:
       - ./deploy/backup/backup_postgres.sh:/scripts/backup_postgres.sh:ro
       - ./deploy/backup/restore_postgres.sh:/scripts/restore_postgres.sh:ro
       - ./deploy/backup/entrypoint_backup.sh:/entrypoint.sh:ro
-    entrypoint: ["/bin/sh", "/entrypoint.sh"]
+    entrypoint: [ "/bin/sh", "/entrypoint.sh" ]
     depends_on:
       postgis:
         condition: service_healthy
@@ -161,7 +163,7 @@ services:
     networks:
       - travelerp_network
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:80/"]
+      test: [ "CMD", "wget", "-qO-", "http://localhost:80/" ]
       interval: 15s
       timeout: 5s
       retries: 3
@@ -177,7 +179,7 @@ services:
       - "8088:8080"
     volumes:
       - ./gis_stack/tileserver:/data
-    command: ["-c", "/data/config.json", "-p", "8080"]
+    command: [ "-c", "/data/config.json", "-p", "8080" ]
     networks:
       - travelerp_network
 
