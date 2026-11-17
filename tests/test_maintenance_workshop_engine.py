@@ -361,3 +361,4 @@ class MaintenanceWorkshopEngineTestCase(TestCase):
         jc.save()
         self.veh_sedan.refresh_from_db()
         self.assertEqual(self.veh_sedan.status, 'available')
+

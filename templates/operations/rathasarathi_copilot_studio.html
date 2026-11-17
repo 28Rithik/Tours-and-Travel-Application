@@ -13,6 +13,7 @@
     height: calc(100vh - 120px);
     font-family: 'Plus Jakarta Sans', sans-serif;
   }
+
   @media (max-width: 1200px) {
     .rs-studio-grid {
       grid-template-columns: 1fr;
@@ -30,6 +31,7 @@
     display: flex;
     flex-direction: column;
   }
+
   html.dark .rs-card {
     background: #1e293b;
     border-color: rgba(255, 255, 255, 0.1);
@@ -45,16 +47,19 @@
     align-items: center;
     justify-content: space-between;
   }
+
   html.dark .rs-side-header {
     background: rgba(15, 23, 42, 0.8);
     border-bottom-color: rgba(255, 255, 255, 0.08);
   }
+
   .rs-side-content {
     padding: 16px 20px;
     overflow-y: auto;
     flex: 1;
     background: #ffffff;
   }
+
   html.dark .rs-side-content {
     background: transparent;
   }
@@ -66,6 +71,7 @@
     flex-direction: column;
     overflow: hidden;
   }
+
   .rs-canvas-header {
     padding: 16px 24px;
     background: #f8fafc;
@@ -74,10 +80,12 @@
     align-items: center;
     justify-content: space-between;
   }
+
   html.dark .rs-canvas-header {
     background: rgba(15, 23, 42, 0.8);
     border-bottom-color: rgba(255, 255, 255, 0.08);
   }
+
   .rs-canvas-stream {
     flex: 1;
     padding: 24px;
@@ -87,9 +95,11 @@
     gap: 16px;
     background: #ffffff;
   }
+
   html.dark .rs-canvas-stream {
     background: transparent;
   }
+
   .rs-canvas-input-bar {
     padding: 16px 24px;
     background: #f8fafc;
@@ -97,6 +107,7 @@
     display: flex;
     gap: 12px;
   }
+
   html.dark .rs-canvas-input-bar {
     background: rgba(15, 23, 42, 0.95);
     border-top-color: rgba(255, 255, 255, 0.08);
@@ -114,6 +125,7 @@
     cursor: pointer;
     transition: all 0.15s ease;
   }
+
   .rs-pill:hover {
     background: #f0f9ff;
     color: #0284c7;
@@ -127,8 +139,9 @@
     color: #1e293b;
     padding: 16px 20px;
     border-radius: 14px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
   }
+
   html.dark .rs-msg-ai {
     background: rgba(30, 41, 59, 0.7);
     border-color: rgba(255, 255, 255, 0.08);
@@ -156,27 +169,32 @@
     gap: 8px;
     transition: all 0.15s ease;
   }
+
   .rs-action-primary {
     background: #0284c7;
     border: 1px solid #0369a1;
     color: #ffffff;
     box-shadow: 0 2px 8px rgba(2, 132, 199, 0.25);
   }
+
   .rs-action-primary:hover {
     background: #0369a1;
     transform: translateY(-1px);
   }
+
   .rs-action-secondary {
     background: #f8fafc;
     border: 1px solid #e2e8f0;
     color: #334155;
   }
+
   .rs-action-secondary:hover {
     background: #f0f9ff;
     border-color: #0284c7;
     color: #0284c7;
     transform: translateX(2px);
   }
+
   html.dark .rs-action-secondary {
     background: rgba(255, 255, 255, 0.08);
     border-color: rgba(255, 255, 255, 0.1);
@@ -191,36 +209,48 @@
       <div style="font-weight: 800; color: #0f172a; font-size: 14px; display: flex; align-items: center; gap: 8px;">
         <span>📊 Live Operations Pulse</span>
       </div>
-      <span style="font-size: 10px; font-weight: 800; background: #0284c7; color: white; padding: 2px 8px; border-radius: 6px; letter-spacing: 0.05em;">TODAY</span>
+      <span
+        style="font-size: 10px; font-weight: 800; background: #0284c7; color: white; padding: 2px 8px; border-radius: 6px; letter-spacing: 0.05em;">TODAY</span>
     </div>
     <div class="rs-side-content">
       <!-- Active Tours Metric -->
-      <div style="background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 12px; padding: 14px; margin-bottom: 14px;">
-        <div style="font-size: 11px; color: #0369a1; text-transform: uppercase; font-weight: 800; letter-spacing: 0.05em;">Active Fleet Tours</div>
-        <div style="font-size: 28px; font-weight: 800; color: #0284c7; margin-top: 2px;">{{ active_tours.total_active_tours|default:"0" }}</div>
+      <div
+        style="background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 12px; padding: 14px; margin-bottom: 14px;">
+        <div
+          style="font-size: 11px; color: #0369a1; text-transform: uppercase; font-weight: 800; letter-spacing: 0.05em;">
+          Active Fleet Tours</div>
+        <div style="font-size: 28px; font-weight: 800; color: #0284c7; margin-top: 2px;">{{
+          active_tours.total_active_tours|default:"0" }}</div>
         <div style="font-size: 12px; color: #334155; margin-top: 4px; line-height: 1.5;">
-          • <strong>{{ active_tours.vehicles_currently_on_trip }}</strong> en-route on trip<br/>
+          • <strong>{{ active_tours.vehicles_currently_on_trip }}</strong> en-route on trip<br />
           • <strong>{{ active_tours.assigned_awaiting_start }}</strong> assigned &amp; staged
         </div>
       </div>
 
       <!-- Compliance Health -->
-      <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 12px; padding: 14px; margin-bottom: 14px;">
-        <div style="font-size: 11px; color: #b91c1c; text-transform: uppercase; font-weight: 800; letter-spacing: 0.05em;">Compliance Expiry (30d)</div>
-        <div style="font-size: 28px; font-weight: 800; color: #dc2626; margin-top: 2px;">{{ compliance.total_vehicle_compliance_alerts|default:"0" }}</div>
+      <div
+        style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 12px; padding: 14px; margin-bottom: 14px;">
+        <div
+          style="font-size: 11px; color: #b91c1c; text-transform: uppercase; font-weight: 800; letter-spacing: 0.05em;">
+          Compliance Expiry (30d)</div>
+        <div style="font-size: 28px; font-weight: 800; color: #dc2626; margin-top: 2px;">{{
+          compliance.total_vehicle_compliance_alerts|default:"0" }}</div>
         <div style="font-size: 12px; color: #334155; margin-top: 4px; line-height: 1.5;">
-          • Insurance exp: <strong>{{ compliance.expiring_insurance_count }}</strong><br/>
-          • PUC exp: <strong>{{ compliance.expiring_puc_count }}</strong><br/>
+          • Insurance exp: <strong>{{ compliance.expiring_insurance_count }}</strong><br />
+          • PUC exp: <strong>{{ compliance.expiring_puc_count }}</strong><br />
           • Driver licenses: <strong>{{ compliance.total_driver_license_alerts }}</strong>
         </div>
       </div>
 
       <!-- Collection Rate -->
       <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 12px; padding: 14px;">
-        <div style="font-size: 11px; color: #047857; text-transform: uppercase; font-weight: 800; letter-spacing: 0.05em;">Revenue Collection</div>
-        <div style="font-size: 28px; font-weight: 800; color: #059669; margin-top: 2px;">{{ finance.collection_rate_percent }}%</div>
+        <div
+          style="font-size: 11px; color: #047857; text-transform: uppercase; font-weight: 800; letter-spacing: 0.05em;">
+          Revenue Collection</div>
+        <div style="font-size: 28px; font-weight: 800; color: #059669; margin-top: 2px;">{{
+          finance.collection_rate_percent }}%</div>
         <div style="font-size: 12px; color: #334155; margin-top: 4px; line-height: 1.5;">
-          • Billed: ₹{{ finance.total_billed_revenue_inr|floatformat:0 }}<br/>
+          • Billed: ₹{{ finance.total_billed_revenue_inr|floatformat:0 }}<br />
           • Collected: ₹{{ finance.total_collections_received_inr|floatformat:0 }}
         </div>
       </div>
@@ -231,13 +261,15 @@
   <main class="rs-card rs-chat-canvas">
     <div class="rs-canvas-header">
       <div style="display: flex; align-items: center; gap: 12px;">
-        <div style="width: 44px; height: 44px; border-radius: 12px; background: #0284c7; border: 1px solid #0369a1; display: flex; align-items: center; justify-content: center; font-size: 24px; color: #ffffff; box-shadow: 0 2px 8px rgba(2, 132, 199, 0.25);">
+        <div
+          style="width: 44px; height: 44px; border-radius: 12px; background: #0284c7; border: 1px solid #0369a1; display: flex; align-items: center; justify-content: center; font-size: 24px; color: #ffffff; box-shadow: 0 2px 8px rgba(2, 132, 199, 0.25);">
           ☸️
         </div>
         <div>
           <div style="font-size: 17px; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 8px;">
             <span>Rathasārathi AI Operations Studio</span>
-            <span style="font-size: 10px; font-weight: 800; background: {% if has_groq_key %}#f0fdf4{% else %}#eff6ff{% endif %}; color: {% if has_groq_key %}#15803d{% else %}#0284c7{% endif %}; border: 1px solid {% if has_groq_key %}#bbf7d0{% else %}#bfdbfe{% endif %}; padding: 2px 8px; border-radius: 10px; text-transform: uppercase;">
+            <span
+              style="font-size: 10px; font-weight: 800; background: {% if has_groq_key %}#f0fdf4{% else %}#eff6ff{% endif %}; color: {% if has_groq_key %}#15803d{% else %}#0284c7{% endif %}; border: 1px solid {% if has_groq_key %}#bbf7d0{% else %}#bfdbfe{% endif %}; padding: 2px 8px; border-radius: 10px; text-transform: uppercase;">
               {% if has_groq_key %}GROQ LLM ACTIVE ({{ groq_model }}){% else %}LOCAL SEMANTIC ORM READY{% endif %}
             </span>
           </div>
@@ -247,10 +279,12 @@
         </div>
       </div>
       <div style="display: flex; gap: 8px;">
-        <button onclick="openSettingsModal()" style="background: #ffffff; border: 1px solid #cbd5e1; color: #0284c7; padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 6px;">
+        <button onclick="openSettingsModal()"
+          style="background: #ffffff; border: 1px solid #cbd5e1; color: #0284c7; padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 6px;">
           ⚙️ Settings
         </button>
-        <button onclick="clearStudioChat()" style="background: #ffffff; border: 1px solid #cbd5e1; color: #475569; padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s ease;">
+        <button onclick="clearStudioChat()"
+          style="background: #ffffff; border: 1px solid #cbd5e1; color: #475569; padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s ease;">
           🗑️ Clear
         </button>
       </div>
@@ -259,30 +293,47 @@
     <!-- Chat Messages Feed -->
     <div class="rs-canvas-stream" id="studioMessages">
       <div class="rs-msg rs-msg-ai" style="max-width: 82%;">
-        <h3 style="font-size: 15px; font-weight: 800; color: #0f172a; margin-bottom: 6px;">👋 Welcome to Rathasārathi AI Executive Operations Studio</h3>
+        <h3 style="font-size: 15px; font-weight: 800; color: #0f172a; margin-bottom: 6px;">👋 Welcome to Rathasārathi AI
+          Executive Operations Studio</h3>
         <p style="margin: 6px 0 14px 0; color: #334155; line-height: 1.55; font-size: 13.5px;">
-          I am your enterprise operations charioteer for <strong>Sivagayathiri Travels &amp; Tours</strong>. Connected live to your vehicle telemetry, chauffeur rosters, customer bookings, and maintenance safety scorecards. Ask me any strategic or operational query:
+          I am your enterprise operations charioteer for <strong>Sivagayathiri Travels &amp; Tours</strong>. Connected
+          live to your vehicle telemetry, chauffeur rosters, customer bookings, and maintenance safety scorecards. Ask
+          me any strategic or operational query:
         </p>
-        <div style="font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.05em;">Suggested Queries:</div>
+        <div
+          style="font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.05em;">
+          Suggested Queries:</div>
         <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-          <button class="rs-pill" onclick="sendStudioPrompt('How many tours are running today?')">🚌 How many tours are running today?</button>
-          <button class="rs-pill" onclick="sendStudioPrompt('Which vehicles need insurance renewal?')">⚠️ Vehicles needing insurance renewal</button>
-          <button class="rs-pill" onclick="sendStudioPrompt('What is our revenue and collection rate this month?')">💰 Revenue &amp; collection breakdown</button>
-          <button class="rs-pill" onclick="sendStudioPrompt('Show driver safety scorecard anomalies')">🛡️ Driver safety scorecard anomalies</button>
-          <button class="rs-pill" onclick="sendStudioPrompt('Which vehicles are available for tomorrow?')">🚗 Available vehicles for tomorrow</button>
+          <button class="rs-pill" onclick="sendStudioPrompt('How many tours are running today?')">🚌 How many tours are
+            running today?</button>
+          <button class="rs-pill" onclick="sendStudioPrompt('Which vehicles need insurance renewal?')">⚠️ Vehicles
+            needing insurance renewal</button>
+          <button class="rs-pill" onclick="sendStudioPrompt('What is our revenue and collection rate this month?')">💰
+            Revenue &amp; collection breakdown</button>
+          <button class="rs-pill" onclick="sendStudioPrompt('Show driver safety scorecard anomalies')">🛡️ Driver safety
+            scorecard anomalies</button>
+          <button class="rs-pill" onclick="sendStudioPrompt('Which vehicles are available for tomorrow?')">🚗 Available
+            vehicles for tomorrow</button>
         </div>
       </div>
     </div>
 
     <!-- Studio Typing Indicator -->
-    <div id="studioTyping" style="display: none; padding: 10px 24px; font-size: 12px; color: #0284c7; font-style: italic; background: #f8fafc; border-top: 1px solid #e2e8f0;">
+    <div id="studioTyping"
+      style="display: none; padding: 10px 24px; font-size: 12px; color: #0284c7; font-style: italic; background: #f8fafc; border-top: 1px solid #e2e8f0;">
       ⚡ Rathasārathi AI is querying live database tools &amp; synthesizing operational report...
     </div>
 
     <!-- Input Bar -->
     <div class="rs-canvas-input-bar">
-      <input type="text" id="studioInput" placeholder="Ask Rathasārathi anything (e.g. 'Which Innovas are available tomorrow?', 'Show expired PUCs')..." style="flex: 1; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 12px 18px; color: #0f172a; font-size: 14px; outline: none; transition: border-color 0.2s;" onkeydown="if(event.key==='Enter') sendStudioMessage();" onfocus="this.style.borderColor='#0284c7';" onblur="this.style.borderColor='#cbd5e1';" />
-      <button onclick="sendStudioMessage()" style="background: #0284c7; border: 1px solid #0369a1; color: white; border-radius: 12px; padding: 0 24px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 8px; box-shadow: 0 2px 8px rgba(2, 132, 199, 0.25); transition: background-color 0.15s;" onmouseover="this.style.background='#0369a1'" onmouseout="this.style.background='#0284c7'">
+      <input type="text" id="studioInput"
+        placeholder="Ask Rathasārathi anything (e.g. 'Which Innovas are available tomorrow?', 'Show expired PUCs')..."
+        style="flex: 1; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 12px 18px; color: #0f172a; font-size: 14px; outline: none; transition: border-color 0.2s;"
+        onkeydown="if(event.key==='Enter') sendStudioMessage();" onfocus="this.style.borderColor='#0284c7';"
+        onblur="this.style.borderColor='#cbd5e1';" />
+      <button onclick="sendStudioMessage()"
+        style="background: #0284c7; border: 1px solid #0369a1; color: white; border-radius: 12px; padding: 0 24px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 8px; box-shadow: 0 2px 8px rgba(2, 132, 199, 0.25); transition: background-color 0.15s;"
+        onmouseover="this.style.background='#0369a1'" onmouseout="this.style.background='#0284c7'">
         <span>Ask Rathasārathi</span>
         <span>➤</span>
       </button>
@@ -320,11 +371,16 @@
         <span>Fleet CPK Analytics</span>
       </a>
 
-      <div style="margin-top: 14px; padding: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;">
-        <div style="font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em;">Groq LLM Engine</div>
+      <div
+        style="margin-top: 14px; padding: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;">
+        <div
+          style="font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em;">
+          Groq LLM Engine</div>
         <div style="font-size: 12px; color: #334155; margin-top: 4px; line-height: 1.5;">
-          Model: <code style="background: #e2e8f0; padding: 1px 5px; border-radius: 4px; color: #0284c7;">{{ groq_model }}</code><br/>
-          Status: <strong style="color: #059669;">{% if has_groq_key %}Connected{% else %}Using Local Semantic Engine{% endif %}</strong>
+          Model: <code
+            style="background: #e2e8f0; padding: 1px 5px; border-radius: 4px; color: #0284c7;">{{ groq_model }}</code><br />
+          Status: <strong style="color: #059669;">{% if has_groq_key %}Connected{% else %}Using Local Semantic Engine{%
+            endif %}</strong>
         </div>
       </div>
     </div>
@@ -364,7 +420,9 @@
       .replace(/\n{2,}/gim, '<br/><br/>')
       .replace(/\n/gim, '<br/>');
   }
+  """
 
+  """
   async function sendStudioMessage() {
     const input = document.getElementById('studioInput');
     const query = input.value.trim();
@@ -504,30 +562,44 @@
 </script>
 
 <!-- Groq API Key & Model Configuration Modal -->
-<div id="rsSettingsModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 9999; align-items: center; justify-content: center;">
-  <div style="background: #ffffff; border-radius: 16px; width: 100%; max-width: 520px; box-shadow: 0 20px 40px rgba(0,0,0,0.25); border: 1px solid #e2e8f0; overflow: hidden; margin: 16px;">
-    <div style="background: #ffffff; padding: 20px 24px; color: #0f172a; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e2e8f0;">
+<div id="rsSettingsModal"
+  style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 9999; align-items: center; justify-content: center;">
+  <div
+    style="background: #ffffff; border-radius: 16px; width: 100%; max-width: 520px; box-shadow: 0 20px 40px rgba(0,0,0,0.25); border: 1px solid #e2e8f0; overflow: hidden; margin: 16px;">
+    <div
+      style="background: #ffffff; padding: 20px 24px; color: #0f172a; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e2e8f0;">
       <div style="display: flex; align-items: center; gap: 10px;">
         <span style="font-size: 22px;">⚙️</span>
         <div>
           <div style="font-size: 16px; font-weight: 800; color: #0f172a;">Rathasārathi AI Cloud Settings</div>
-          <div style="font-size: 11px; color: #64748b;">Configure Groq LLaMA 3.3 Function Calling &amp; Semantic Engines</div>
+          <div style="font-size: 11px; color: #64748b;">Configure Groq LLaMA 3.3 Function Calling &amp; Semantic Engines
+          </div>
         </div>
       </div>
-      <button onclick="closeSettingsModal()" style="background: transparent; border: none; color: #64748b; font-size: 24px; cursor: pointer; line-height: 1;">&times;</button>
+      <button onclick="closeSettingsModal()"
+        style="background: transparent; border: none; color: #64748b; font-size: 24px; cursor: pointer; line-height: 1;">&times;</button>
     </div>
     <div style="padding: 24px;">
-      <label style="display: block; font-size: 12px; font-weight: 800; color: #334155; text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.05em;">Groq Cloud API Key</label>
-      <input type="password" id="inputGroqKey" placeholder="gsk_..." value="" style="width: 100%; padding: 11px 14px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 13px; font-family: monospace; outline: none; box-sizing: border-box;" />
+      <label
+        style="display: block; font-size: 12px; font-weight: 800; color: #334155; text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.05em;">Groq
+        Cloud API Key</label>
+      <input type="password" id="inputGroqKey" placeholder="gsk_..." value=""
+        style="width: 100%; padding: 11px 14px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 13px; font-family: monospace; outline: none; box-sizing: border-box;" />
       <div style="font-size: 11.5px; color: #64748b; margin-top: 6px; line-height: 1.4;">
-        Key is validated live with Groq Cloud and enables sub-second LLaMA 3.3-70B function-calling across all 6,252 tour packages and fleet tools.
+        Key is validated live with Groq Cloud and enables sub-second LLaMA 3.3-70B function-calling across all 6,252
+        tour packages and fleet tools.
       </div>
 
-      <div id="settingsAlert" style="display: none; margin-top: 14px; padding: 12px 14px; border-radius: 8px; font-size: 12px; font-weight: 600;"></div>
+      <div id="settingsAlert"
+        style="display: none; margin-top: 14px; padding: 12px 14px; border-radius: 8px; font-size: 12px; font-weight: 600;">
+      </div>
 
-      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; padding-top: 16px; border-top: 1px solid #f1f5f9;">
-        <button onclick="closeSettingsModal()" style="background: #f1f5f9; border: 1px solid #cbd5e1; color: #475569; padding: 9px 18px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;">Cancel</button>
-        <button onclick="saveGroqKey()" id="btnSaveKey" style="background: #0284c7; border: 1px solid #0369a1; color: #ffffff; padding: 9px 20px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer; box-shadow: 0 2px 8px rgba(2, 132, 199, 0.25);">
+      <div
+        style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; padding-top: 16px; border-top: 1px solid #f1f5f9;">
+        <button onclick="closeSettingsModal()"
+          style="background: #f1f5f9; border: 1px solid #cbd5e1; color: #475569; padding: 9px 18px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;">Cancel</button>
+        <button onclick="saveGroqKey()" id="btnSaveKey"
+          style="background: #0284c7; border: 1px solid #0369a1; color: #ffffff; padding: 9px 20px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer; box-shadow: 0 2px 8px rgba(2, 132, 199, 0.25);">
           Verify &amp; Activate Key
         </button>
       </div>
