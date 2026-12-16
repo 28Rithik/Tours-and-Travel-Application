@@ -1,4 +1,5 @@
 # 🌐 SIVA GAYATHRI TOURS & TRAVELS — TRAVELERP
+
 ### Enterprise Omnichannel Fleet Dispatch, Tour Operations & Accounting ERP
 
 [![Django](https://img.shields.io/badge/Django-5.1.5-092E20?style=for-the-badge&logo=django&logoColor=white)](https://www.djangoproject.com/)
@@ -19,6 +20,7 @@
 **TravelERP** is an enterprise-grade, omnichannel fleet management and travel operations ERP built for **Siva Gayathri Tours & Travels**. Operating across South India (Tamil Nadu, Kerala, Karnataka, Andhra Pradesh, Puducherry) and All-India national tour circuits, the platform coordinates a commercial fleet of **300+ vehicles** (Sedans, Innova Crysta MPVs, Tempo Travellers, Urbanias, Mini Buses, and 54-Seater Luxury Coaches).
 
 The system delivers an **end-to-end omnichannel architecture across 4 synchronized interfaces**:
+
 1. **Operations & Executive Cockpit**: Standardized on the modern Django Unfold Admin design language with solid gradient KPI cards, universal command palettes, and real-time dispatch studios.
 2. **Public Customer Self-Service Portal (`/customer-portal/`)**: Customer package booking, vehicle rate cards, instant fare estimators, and tour inquiries.
 3. **Chauffeur Mobile PWA Portal (`/driver-portal/`)**: Mobile-first vehicle handover inspection, digital odometer logging, expense wallets, and live duty execution.
@@ -31,6 +33,7 @@ The application operates with a **Zero-CDN, 100% locally self-hosted asset archi
 ## 🚀 Key Modules & Capabilities
 
 ### 1. Real-Time Dispatch Control & Operations Studios
+
 * **Dispatch Control Center (`/dispatch/`)**: Real-time cockpit managing unassigned, assigned, in-transit, and completed duty slips. Features Unfold solid gradient KPI cards, instant tab filters, and full search.
 * **Interstate State Border Permit Sentry (`/operations/border-permits/`)**: Automatically detects cross-border routes, calculates seating-based check-post tax, and tracks Parivahan AITP compliance.
 * **Chauffeur Fatigue & Duty Rest Sentry (`/operations/driver-fatigue-sentry/`)**: Tracks continuous driving hours, enforces statutory 8h rest periods, and flags night-shift or Ghat road (Ooty/Kodaikanal) risks with dispatch lockouts.
@@ -42,17 +45,20 @@ The application operates with a **Zero-CDN, 100% locally self-hosted asset archi
 * **Flight & Train PNR Arrival Manifest (`/operations/pnr-arrivals/`)**: Live flight and Vande Bharat train tracking, chauffeur airport gate coordination, and placard display management.
 
 ### 2. Fleet & Chauffeur Directory
+
 * **Vehicle Fleet Roster (`/fleet/vehicles/`)**: Complete commercial vehicle directory with fuel type, seating capacity, FASTag wallet linkage, GPS tracker IMEI, and fitness status.
 * **Chauffeur Directory (`/fleet/drivers/`)**: Driver licensing (Badge TR/HMV), police verification, emergency contacts, biometric IDs, and safety scorecards.
 * **Fleet Taxonomy & Hierarchy (`/fleet/categories/`, `/fleet/types/`)**: Structured vehicle categorization from Compact Sedans to Luxury Multi-Axle Coaches.
 
 ### 3. Maintenance Workshop 4.0
+
 * **2D Vehicle Damage Marker Studio (`/maintenance/damage-marker/`)**: Interactive 2D chassis blueprint (Sedan, SUV, Coach) to pin dents, scratches, and damage severity.
 * **2D Axle & Tire Health Studio (`/maintenance/tire-studio/`)**: Visual axle diagrams with color-coded tread depth wear (<=2.5mm critical alert) and retread tracking.
 * **Spare Parts & Consumables Inventory (`/maintenance/parts-inventory/`)**: Warehouse SKU catalog, stock-level sentry, and automated job card allocation.
 * **Mechanic Garage Floor Studio (`/maintenance/workshop/`)**: Digital job cards, mechanic assignment, time logging, and parts consumption tracking.
 
 ### 4. Corporate Employee Transport (ETS) & Institutional Commute
+
 * **Airport-Style Transport Command Center (`/commute/command-center/`)**: Real-time airport control room telemetry monitoring 1000+ transit assets. Live visual status grouping into 🟢 Green (Normal), 🟡 Yellow (Delayed >10m), and 🔴 Red (Breakdown/Active SOS) with OTP %, seat occupancy %, and per-commuter cost tracking.
 * **Incident Command Desk & Autonomous Rescue Recovery (`/commute/incidents/`)**: Centralized incident triage queue (Breakdown, Accident, Medical, Harassment, Law & Order) with autonomous discovery of nearest standby vehicles and 1-click rescue authorization.
 * **Dynamic Seat Marketplace & Trust Score**: Airline-style seat surrender workflow reallocating vacant seats to waitlisted colleagues, paired with a 0–100 commuter punctuality/reliability trust score (Gold, Silver, Bronze tiers).
@@ -63,18 +69,21 @@ The application operates with a **Zero-CDN, 100% locally self-hosted asset archi
 * **Women Safety & Night Escort Command (`/commute/women-safety/`)**: Mandatory security escorts for isolated female drops during night shifts (8 PM - 6 AM).
 
 ### 5. Holiday Tour Packages & Industrial Visits (IV)
+
 * **Master Package Catalog**: 6,252+ curated holiday packages across Pilgrimage, Hill Stations, Heritage, and International destinations.
 * **Day-by-Day Itinerary Builder (`/trips/<id>/itinerary-builder/`)**: Dynamic drag-and-drop itinerary sequencer with venue coordinates and timing slots.
 * **Guest Tour Companion (`/tour/itinerary/<token>/`)**: Zero-login mobile companion accessible via SMS/WhatsApp magic link.
 * **College Industrial Visits (IV)**: Special multi-bus expedition coordination with student manifests and faculty liaison.
 
 ### 6. Finance, Billing & Accounting
+
 * **Corporate GST B2B Invoicing (`/finance/gst-studio/`)**: Automated CGST/SGST/IGST tax calculation, invoice generation, and e-Way Bill JSON generation.
 * **Dynamic UPI QR & Settlement (`/payments/`)**: NPCI-compliant dynamic UPI QR generation with instant webhook payment simulation.
 * **Driver Advances & Bata Calculator**: Multi-tier outstation bata calculation based on plain vs. ghat terrain and day/night duty hours.
 * **Party Ledger & CAB Statements (`/statements/generate/`)**: High-density landscape multi-page PDF statements with reconciliation sections.
 
 ### 7. Rathasārathi AI Operations Copilot
+
 * Sub-second natural language fleet operations assistant powered by Groq Cloud (LLaMA 3.3-70B / Qwen) with local rule fallback.
 * 8 live database function calling tools: active tours, compliance expiry alerts, revenue metrics, driver safety, fleet availability, CRM inquiries, trip lookups, and semantic tour package search.
 
@@ -83,6 +92,7 @@ The application operates with a **Zero-CDN, 100% locally self-hosted asset archi
 ## 🎨 Django Unfold Design Language
 
 The entire operational staff portal has been standardized to match the **Django Unfold Admin UI**:
+
 * **Solid Gradient KPI Decks**: `.unfold-kpi-card-solid` cards in 6 calibrated themes (`blue`, `green`, `purple`, `amber`, `rose`, `slate`) with monospace numbers, micro tracking-wider titles, and faint background icons.
 * **Standardized Data Tables**: `.unfold-table` with uppercase 11px headers, 1px border grid, subtle hover highlights, and `.unfold-pill-badge` status pills.
 * **Multi-Fieldset Form Cards**: `.unfold-form-card` sections with numbered step badges, clean inputs, and sticky action footers (`.unfold-submit-bar`).
@@ -113,18 +123,18 @@ TravelERP is architected for extreme responsiveness and 100% offline-first relia
 
 ## 💻 Tech Stack & Architecture
 
-| Layer | Technologies | Purpose |
-| :--- | :--- | :--- |
-| **Backend Framework** | Python 3.12+, Django 5.1.5 | High-performance ORM, security, auth, and business logic |
-| **Real-Time & ASGI** | Django Channels 4.3, Daphne 4.2, channels-redis 4.3 | Live GPS WebSockets and asynchronous event pipelines |
-| **Admin & UI Shell** | Django Unfold 0.40, Custom Unfold Tokens | Modern, responsive dashboard and operations interface |
-| **Reactivity** | HTMX 1.21, Vanilla ES6+ JavaScript, Alpine.js | Fast asynchronous table updates without SPA overhead |
-| **Static Assets & Fonts** | WhiteNoise 6.9, 100% Self-Hosted WOFF2 Fonts | Zero-CDN, hashed manifest storage, 1-year immutable caching |
-| **Databases** | SQLite 3 WAL Mode (Dev) / PostgreSQL 15 + PostGIS (Prod) | Structured records, spatial geometries, vector embeddings |
-| **Session & Cache** | cached_db Session Engine, django-redis 6.0, LocMemCache | In-memory session lookups and distributed query caching |
-| **Document Engine** | ReportLab 4.2, openpyxl 3.1, xlsxwriter, QRCode | PDF invoices, landscape CAB statements, Excel rosters |
-| **Task Queue & Cache**| Celery 5.6, Redis 8.1, Huey | Background jobs, statement parsing, and distributed caching |
-| **AI Copilot** | Groq Cloud LLaMA 3.3 / Qwen, Rathasārathi Engine | Natural language operations assistant and semantic search |
+| Layer                     | Technologies                                             | Purpose                                                     |
+|:------------------------- |:-------------------------------------------------------- |:----------------------------------------------------------- |
+| **Backend Framework**     | Python 3.12+, Django 5.1.5                               | High-performance ORM, security, auth, and business logic    |
+| **Real-Time & ASGI**      | Django Channels 4.3, Daphne 4.2, channels-redis 4.3      | Live GPS WebSockets and asynchronous event pipelines        |
+| **Admin & UI Shell**      | Django Unfold 0.40, Custom Unfold Tokens                 | Modern, responsive dashboard and operations interface       |
+| **Reactivity**            | HTMX 1.21, Vanilla ES6+ JavaScript, Alpine.js            | Fast asynchronous table updates without SPA overhead        |
+| **Static Assets & Fonts** | WhiteNoise 6.9, 100% Self-Hosted WOFF2 Fonts             | Zero-CDN, hashed manifest storage, 1-year immutable caching |
+| **Databases**             | SQLite 3 WAL Mode (Dev) / PostgreSQL 15 + PostGIS (Prod) | Structured records, spatial geometries, vector embeddings   |
+| **Session & Cache**       | cached_db Session Engine, django-redis 6.0, LocMemCache  | In-memory session lookups and distributed query caching     |
+| **Document Engine**       | ReportLab 4.2, openpyxl 3.1, xlsxwriter, QRCode          | PDF invoices, landscape CAB statements, Excel rosters       |
+| **Task Queue & Cache**    | Celery 5.6, Redis 8.1, Huey                              | Background jobs, statement parsing, and distributed caching |
+| **AI Copilot**            | Groq Cloud LLaMA 3.3 / Qwen, Rathasārathi Engine         | Natural language operations assistant and semantic search   |
 
 ---
 
@@ -158,6 +168,7 @@ scripts/                 Database seeders, spatial utilities, and data import to
 ## 🛠️ Setup & Installation
 
 ### Prerequisites
+
 * Python 3.12 or newer
 * Git
 
@@ -210,54 +221,54 @@ python manage.py runserver
 
 ## 🌐 Console & URL Directory
 
-| Portal / Studio | Endpoint URL | Description |
-| :--- | :--- | :--- |
-| **Executive Master Dashboard** | `/` or `/dashboard/` | High-level executive KPI overview and financial trends |
-| **Django Unfold Admin** | `/admin/` | Full database administration and models |
-| **Dispatch Control Center** | `/dispatch/` | Real-time booking & trip dispatch board |
-| **Create Booking** | `/bookings/create/` | 4-step Unfold booking entry form |
-| **Staff Roles & Permissions** | `/staff/roles-matrix/` | Multi-hub RBAC capability matrix and ceilings |
-| **Staff Login** | `/staff/login/` | Secure authentication for operational personnel |
-| **Customer Portal Home** | `/customer-portal/` | Public self-service portal & instant fare calculator |
-| **Tour Packages Catalog** | `/customer-portal/packages/` | Curated holiday & pilgrimage departures |
-| **Fleet Showcase & Specs** | `/customer-portal/fleet/` | Interactive vehicle rate cards & photo galleries |
-| **Services Overview** | `/customer-portal/services/` | Commercial fleet solutions & employee transit |
-| **Corporate Transit Service** | `/customer-portal/services/employee-transportation/` | Enterprise corporate shuttle & SEZ mobility |
-| **About Us Legacy** | `/customer-portal/about/` | Company history, accreditations, and safety standards |
-| **Chauffeur Mobile PWA** | `/driver-portal/` | Mobile-first driver handover, odometer & duty log |
-| **Driver PWA Login** | `/driver-portal/login/` | Mobile OTP / PIN login for field chauffeurs |
-| **Driver Cash Wallet** | `/driver/wallet/` | On-road trip cash float and receipt scanner |
-| **GIS Telematics Control** | `/gis/control-center/` | Live GPS fleet tracking radar & vehicle telemetry |
-| **CRM Visual Kanban Board** | `/crm/kanban/` | Drag-and-drop lead stages with TAT monitoring |
-| **CRM Inquiry Pipeline** | `/crm/queries/` | Customer query tracker and quotation builder |
-| **Driver Settlement Studio**| `/finance/driver-settlement/` | Chauffeur trip duty slip settlement & bata sign-off |
-| **GST B2B Invoicing Studio** | `/finance/gst-studio/` | Tax invoices, CGST/SGST/IGST, and e-Way bill JSON |
-| **Bank Statement Reconciler**| `/finance/bank-reconciliation/` | CSV statement parser with fuzzy UTR matching |
-| **Dynamic UPI Payments** | `/payments/` | Dynamic NPCI UPI QR generation & webhook simulator |
-| **Fleet Vehicle Roster** | `/fleet/vehicles/` | Vehicle inventory and fitness radar |
-| **Chauffeur Directory** | `/fleet/drivers/` | Driver roster and licensing sentry |
-| **Vehicle Categories** | `/fleet/categories/` | Vehicle classifications and capacity |
-| **Vehicle Types** | `/fleet/types/` | Commercial vehicle type catalog |
-| **Border Permit Sentry** | `/operations/border-permits/` | Interstate road tax, AITP passes & hill e-Pass |
-| **Chauffeur Fatigue Sentry**| `/operations/driver-fatigue-sentry/` | Driver rest counter and fatigue locking |
-| **Trip Cash Envelopes** | `/operations/cash-envelopes/` | Outstation cash advances & expenses |
-| **Highway Breakdown SOS** | `/operations/breakdown-sos/` | 24x7 emergency relief dispatch |
-| **Parivahan E-Challans** | `/operations/echallan-sentry/` | Highway violation tracking and settlement |
-| **Empty-Leg Monetization** | `/operations/empty-legs/` | Deadhead return trip optimizer |
-| **Statutory Compliance** | `/operations/statutory-compliance/` | Fleet papers and RTO FC watchdog |
-| **PNR Arrivals Manifest** | `/operations/pnr-arrivals/` | Flight and train delay manifest |
-| **Commute Roster Dispatcher**| `/commute/roster-dispatcher/` | 300+ vehicle corporate/school route optimizer |
-| **Women Safety Command** | `/commute/women-safety/` | Night shift female escort guardrails & IVR |
-| **Parts Inventory** | `/maintenance/parts-inventory/` | Spare parts catalog and stock alerts |
-| **Tire Health Studio** | `/maintenance/tire-studio/` | 2D axle tread depth tracking |
-| **Damage Marker Studio** | `/maintenance/damage-marker/` | 2D chassis inspection blueprint |
-| **Workshop Mechanic Studio**| `/maintenance/workshop/` | Garage floor job cards and work orders |
-| **Guest Tour Itinerary** | `/tour/itinerary/<token>/` | Zero-login mobile passenger tour companion |
-| **Interactive Quote** | `/quote/<token>/` | Digital interactive proposal with live itinerary |
-| **Statement Generator** | `/statements/generate/` | Multi-page PDF/Excel CAB statements |
-| **Developer API Catalog** | `/docs/` or `/api/docs/` | Interactive API documentation & curl examples |
-| **OpenAPI 3.0.3 Schema** | `/api/docs/schema.json` | Machine-readable OpenAPI JSON specification |
-| **System Health Check** | `/health/` | Real-time database & service health probe |
+| Portal / Studio                | Endpoint URL                                         | Description                                            |
+|:------------------------------ |:---------------------------------------------------- |:------------------------------------------------------ |
+| **Executive Master Dashboard** | `/` or `/dashboard/`                                 | High-level executive KPI overview and financial trends |
+| **Django Unfold Admin**        | `/admin/`                                            | Full database administration and models                |
+| **Dispatch Control Center**    | `/dispatch/`                                         | Real-time booking & trip dispatch board                |
+| **Create Booking**             | `/bookings/create/`                                  | 4-step Unfold booking entry form                       |
+| **Staff Roles & Permissions**  | `/staff/roles-matrix/`                               | Multi-hub RBAC capability matrix and ceilings          |
+| **Staff Login**                | `/staff/login/`                                      | Secure authentication for operational personnel        |
+| **Customer Portal Home**       | `/customer-portal/`                                  | Public self-service portal & instant fare calculator   |
+| **Tour Packages Catalog**      | `/customer-portal/packages/`                         | Curated holiday & pilgrimage departures                |
+| **Fleet Showcase & Specs**     | `/customer-portal/fleet/`                            | Interactive vehicle rate cards & photo galleries       |
+| **Services Overview**          | `/customer-portal/services/`                         | Commercial fleet solutions & employee transit          |
+| **Corporate Transit Service**  | `/customer-portal/services/employee-transportation/` | Enterprise corporate shuttle & SEZ mobility            |
+| **About Us Legacy**            | `/customer-portal/about/`                            | Company history, accreditations, and safety standards  |
+| **Chauffeur Mobile PWA**       | `/driver-portal/`                                    | Mobile-first driver handover, odometer & duty log      |
+| **Driver PWA Login**           | `/driver-portal/login/`                              | Mobile OTP / PIN login for field chauffeurs            |
+| **Driver Cash Wallet**         | `/driver/wallet/`                                    | On-road trip cash float and receipt scanner            |
+| **GIS Telematics Control**     | `/gis/control-center/`                               | Live GPS fleet tracking radar & vehicle telemetry      |
+| **CRM Visual Kanban Board**    | `/crm/kanban/`                                       | Drag-and-drop lead stages with TAT monitoring          |
+| **CRM Inquiry Pipeline**       | `/crm/queries/`                                      | Customer query tracker and quotation builder           |
+| **Driver Settlement Studio**   | `/finance/driver-settlement/`                        | Chauffeur trip duty slip settlement & bata sign-off    |
+| **GST B2B Invoicing Studio**   | `/finance/gst-studio/`                               | Tax invoices, CGST/SGST/IGST, and e-Way bill JSON      |
+| **Bank Statement Reconciler**  | `/finance/bank-reconciliation/`                      | CSV statement parser with fuzzy UTR matching           |
+| **Dynamic UPI Payments**       | `/payments/`                                         | Dynamic NPCI UPI QR generation & webhook simulator     |
+| **Fleet Vehicle Roster**       | `/fleet/vehicles/`                                   | Vehicle inventory and fitness radar                    |
+| **Chauffeur Directory**        | `/fleet/drivers/`                                    | Driver roster and licensing sentry                     |
+| **Vehicle Categories**         | `/fleet/categories/`                                 | Vehicle classifications and capacity                   |
+| **Vehicle Types**              | `/fleet/types/`                                      | Commercial vehicle type catalog                        |
+| **Border Permit Sentry**       | `/operations/border-permits/`                        | Interstate road tax, AITP passes & hill e-Pass         |
+| **Chauffeur Fatigue Sentry**   | `/operations/driver-fatigue-sentry/`                 | Driver rest counter and fatigue locking                |
+| **Trip Cash Envelopes**        | `/operations/cash-envelopes/`                        | Outstation cash advances & expenses                    |
+| **Highway Breakdown SOS**      | `/operations/breakdown-sos/`                         | 24x7 emergency relief dispatch                         |
+| **Parivahan E-Challans**       | `/operations/echallan-sentry/`                       | Highway violation tracking and settlement              |
+| **Empty-Leg Monetization**     | `/operations/empty-legs/`                            | Deadhead return trip optimizer                         |
+| **Statutory Compliance**       | `/operations/statutory-compliance/`                  | Fleet papers and RTO FC watchdog                       |
+| **PNR Arrivals Manifest**      | `/operations/pnr-arrivals/`                          | Flight and train delay manifest                        |
+| **Commute Roster Dispatcher**  | `/commute/roster-dispatcher/`                        | 300+ vehicle corporate/school route optimizer          |
+| **Women Safety Command**       | `/commute/women-safety/`                             | Night shift female escort guardrails & IVR             |
+| **Parts Inventory**            | `/maintenance/parts-inventory/`                      | Spare parts catalog and stock alerts                   |
+| **Tire Health Studio**         | `/maintenance/tire-studio/`                          | 2D axle tread depth tracking                           |
+| **Damage Marker Studio**       | `/maintenance/damage-marker/`                        | 2D chassis inspection blueprint                        |
+| **Workshop Mechanic Studio**   | `/maintenance/workshop/`                             | Garage floor job cards and work orders                 |
+| **Guest Tour Itinerary**       | `/tour/itinerary/<token>/`                           | Zero-login mobile passenger tour companion             |
+| **Interactive Quote**          | `/quote/<token>/`                                    | Digital interactive proposal with live itinerary       |
+| **Statement Generator**        | `/statements/generate/`                              | Multi-page PDF/Excel CAB statements                    |
+| **Developer API Catalog**      | `/docs/` or `/api/docs/`                             | Interactive API documentation & curl examples          |
+| **OpenAPI 3.0.3 Schema**       | `/api/docs/schema.json`                              | Machine-readable OpenAPI JSON specification            |
+| **System Health Check**        | `/health/`                                           | Real-time database & service health probe              |
 
 ---
 
