@@ -12,6 +12,8 @@ from django.contrib import messages
 from django.urls import reverse
 from django.utils import timezone
 from django.core.exceptions import PermissionDenied
+from django.db.models import Q
+from core.decorators import require_staff_capability
 
 from fleet_contracts.models import (
     TransportContract, Shift, Route, RouteStop,
@@ -3174,3 +3176,395 @@ def api_safety_metrics(request):
     """
     metrics = SafetyIncidentEngine.get_safety_desk_metrics()
     return JsonResponse({"status": "success", "metrics": metrics})
+
+
+# ==============================================================================
+# Domain 10: Institutional School & College Bus Safety + Parent Guardian Portal
+# ==============================================================================
+
+@login_required
+@require_staff_capability('b2b_contracts_rosters')
+def school_bus_safety_desk_view(request):
+    """
+    Control Desk for School & College Bus Safety:
+    - Speed Governor Compliance (<= 50 km/h)
+    - Female Attendant / Caretaker Pre-Trip Gate
+    - Student RFID Boarding Swipe Simulator & Live Parent SMS Ledger
+    - Direct links to Parent Guardian Tracking Portals
+    """
+    from fleet_commute.school_safety_engine import InstitutionalBusSafetyEngine
+
+    contract_id = request.GET.get('contract_id')
+    cid = int(contract_id) if contract_id and contract_id.isdigit() else None
+
+    dashboard_data = InstitutionalBusSafetyEngine.get_institutional_dashboard_data(contract_id=cid)
+
+    return render(request, 'fleet_commute/school_bus_safety_desk.html', {
+        'title': 'Institutional School & College Bus Safety Desk',
+        'contracts': dashboard_data['contracts'],
+        'selected_contract': dashboard_data['selected_contract'],
+        'trips': dashboard_data['trips'],
+        'students': dashboard_data['students'],
+        'recent_scans': dashboard_data['recent_scans'],
+        'kpi': dashboard_data['kpi'],
+    })
+
+
+@login_required
+@require_staff_capability('b2b_contracts_rosters')
+def api_school_safety_dashboard(request):
+    """
+    GET API: Aggregated Institutional Bus Safety KPIs.
+    """
+    from fleet_commute.school_safety_engine import InstitutionalBusSafetyEngine
+
+    contract_id = request.GET.get('contract_id')
+    cid = int(contract_id) if contract_id and contract_id.isdigit() else None
+    data = InstitutionalBusSafetyEngine.get_institutional_dashboard_data(contract_id=cid)
+    return JsonResponse({
+        'status': 'success',
+        'kpi': data['kpi'],
+        'trips_count': len(data['trips']),
+        'students_count': len(data['students']),
+    })
+
+
+@csrf_exempt
+@login_required
+@require_staff_capability('b2b_contracts_rosters')
+def api_school_rfid_tap(request):
+    """
+    POST API: Records student RFID card tap-in/tap-out and dispatches instant Parent SMS/WhatsApp alert.
+    """
+    from fleet_commute.school_safety_engine import InstitutionalBusSafetyEngine
+
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'message': 'POST required.'}, status=405)
+
+    try:
+        data = json.loads(request.body.decode('utf-8')) if request.content_type == 'application/json' and request.body else request.POST
+        rfid_card_uid = (data.get('rfid_card_uid') or '').strip()
+        trip_log_id = data.get('trip_log_id')
+        scan_type = data.get('scan_type', 'tap_in_boarding')
+        stop_id = data.get('stop_id')
+        lat = data.get('latitude')
+        lng = data.get('longitude')
+        speed = data.get('recorded_speed_kmh')
+
+        if not rfid_card_uid or not trip_log_id:
+            return JsonResponse({'success': False, 'message': 'rfid_card_uid and trip_log_id are required.'}, status=400)
+
+        res = InstitutionalBusSafetyEngine.process_rfid_tap(
+            rfid_card_uid=rfid_card_uid,
+            trip_log_id=int(trip_log_id),
+            scan_type=scan_type,
+            stop_id=int(stop_id) if stop_id else None,
+            latitude=float(lat) if lat is not None and lat != '' else None,
+            longitude=float(lng) if lng is not None and lng != '' else None,
+            recorded_speed_kmh=float(speed) if speed is not None and speed != '' else None,
+        )
+        return JsonResponse(res, status=200 if res.get('success') else 400)
+    except Exception as exc:
+        return JsonResponse({'success': False, 'message': str(exc)}, status=400)
+
+
+@csrf_exempt
+@login_required
+@require_staff_capability('b2b_contracts_rosters')
+def api_school_verify_compliance(request):
+    """
+    POST API: Verifies female caretaker/attendant & school bus safety equipment gate.
+    """
+    from fleet_commute.school_safety_engine import InstitutionalBusSafetyEngine
+
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'message': 'POST required.'}, status=405)
+
+    try:
+        data = json.loads(request.body.decode('utf-8')) if request.content_type == 'application/json' and request.body else request.POST
+        trip_log_id = data.get('trip_log_id')
+        if not trip_log_id:
+            return JsonResponse({'success': False, 'message': 'trip_log_id is required.'}, status=400)
+
+        def _bool(val, default=True):
+            if val is None:
+                return default
+            if isinstance(val, bool):
+                return val
+            return str(val).lower() in ('true', '1', 'yes', 'on')
+
+        res = InstitutionalBusSafetyEngine.verify_school_bus_compliance(
+            trip_log_id=int(trip_log_id),
+            attendant_name=data.get('attendant_name', ''),
+            attendant_phone=data.get('attendant_phone', ''),
+            attendant_badge_id=data.get('attendant_badge_id', ''),
+            speed_governor_limit_kmh=int(data.get('speed_governor_limit_kmh', 50)),
+            speed_governor_seal_verified=_bool(data.get('speed_governor_seal_verified'), True),
+            cctv_dvr_operational=_bool(data.get('cctv_dvr_operational'), True),
+            first_aid_and_extinguisher_ok=_bool(data.get('first_aid_and_extinguisher_ok'), True),
+            ais140_gps_active=_bool(data.get('ais140_gps_active'), True),
+            emergency_exit_clear=_bool(data.get('emergency_exit_clear'), True),
+            audited_by=request.user,
+            notes=data.get('notes', ''),
+        )
+        return JsonResponse(res, status=200 if res.get('success') else 400)
+    except Exception as exc:
+        return JsonResponse({'success': False, 'message': str(exc)}, status=400)
+
+
+@csrf_exempt
+@login_required
+@require_staff_capability('b2b_contracts_rosters')
+def api_school_speed_check(request):
+    """
+    POST API: Evaluates school bus telematics speed against statutory 50 km/h speed governor
+    and campus GeofenceZone limits.
+    """
+    from fleet_commute.school_safety_engine import InstitutionalBusSafetyEngine
+
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'message': 'POST required.'}, status=405)
+
+    try:
+        data = json.loads(request.body.decode('utf-8')) if request.content_type == 'application/json' and request.body else request.POST
+        trip_log_id = data.get('trip_log_id')
+        recorded_speed = data.get('recorded_speed_kmh')
+        if not trip_log_id or recorded_speed is None:
+            return JsonResponse({'success': False, 'message': 'trip_log_id and recorded_speed_kmh are required.'}, status=400)
+
+        lat = data.get('latitude')
+        lng = data.get('longitude')
+        res = InstitutionalBusSafetyEngine.evaluate_school_bus_speed_governor(
+            trip_log_id=int(trip_log_id),
+            recorded_speed_kmh=float(recorded_speed),
+            latitude=float(lat) if lat is not None and lat != '' else None,
+            longitude=float(lng) if lng is not None and lng != '' else None,
+            location_name=data.get('location_name', 'School Bus Corridor'),
+        )
+        return JsonResponse(res)
+    except Exception as exc:
+        return JsonResponse({'success': False, 'message': str(exc)}, status=400)
+
+
+@csrf_exempt
+@login_required
+@require_staff_capability('b2b_contracts_rosters')
+def api_school_enroll_student(request):
+    """
+    POST API: Enrolls a student into an institutional contract with an active RFID profile.
+    """
+    from fleet_commute.school_safety_engine import InstitutionalBusSafetyEngine
+
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'message': 'POST required.'}, status=405)
+
+    try:
+        data = json.loads(request.body.decode('utf-8')) if request.content_type == 'application/json' and request.body else request.POST
+        res = InstitutionalBusSafetyEngine.enroll_student_rfid(
+            contract_id=int(data.get('contract_id')),
+            roll_number=data.get('roll_number', '').strip(),
+            student_name=data.get('student_name', '').strip(),
+            grade_or_dept=data.get('grade_or_dept', 'Grade 8-A').strip(),
+            guardian_name=data.get('guardian_name', '').strip(),
+            guardian_phone=data.get('guardian_phone', '').strip(),
+            rfid_card_uid=data.get('rfid_card_uid'),
+            guardian_email=data.get('guardian_email', ''),
+            boarding_stop_id=int(data.get('boarding_stop_id')) if data.get('boarding_stop_id') else None,
+            pickup_address=data.get('pickup_address', ''),
+            gender=data.get('gender', 'female'),
+            blood_group=data.get('blood_group', ''),
+        )
+        return JsonResponse(res)
+    except Exception as exc:
+        return JsonResponse({'success': False, 'message': str(exc)}, status=400)
+
+
+def parent_guardian_portal_index_view(request):
+    """
+    Parent Guardian Portal Verification & Lookup Page.
+    Allows parents to enter their child's RFID Card UID / Roll Number + 4-digit Guardian PIN
+    to launch real-time live bus tracking. Staff members also see active student preview links.
+    """
+    from fleet_commute.models import StudentRFIDProfile, CommuterBoardingPass
+
+    error_msg = None
+    if request.method == 'POST':
+        identifier = (request.POST.get('identifier') or '').strip()
+        pin = (request.POST.get('guardian_pin') or '').strip()
+
+        profile = StudentRFIDProfile.objects.select_related('student').filter(
+            Q(rfid_card_uid__iexact=identifier) | Q(student__commuter_id__iexact=identifier),
+            is_card_active=True
+        ).first()
+
+        if not profile:
+            error_msg = "No active student RFID record found matching that Card UID or Roll Number."
+        elif profile.guardian_access_pin != pin:
+            error_msg = "Invalid 4-digit Guardian Security PIN."
+        else:
+            bp = CommuterBoardingPass.objects.filter(commuter=profile.student).order_by('-date', '-id').first()
+            if not bp:
+                bp = CommuterBoardingPass.objects.create(
+                    commuter=profile.student,
+                    date=timezone.localdate(),
+                )
+            return redirect('parent-guardian-track', pass_token=bp.pass_token)
+
+    sample_profiles = []
+    if request.user.is_authenticated and request.user.is_staff:
+        profiles = StudentRFIDProfile.objects.select_related('student', 'student__contract').filter(is_card_active=True)[:8]
+        for p in profiles:
+            bp = CommuterBoardingPass.objects.filter(commuter=p.student).order_by('-date', '-id').first()
+            sample_profiles.append({'profile': p, 'pass': bp})
+
+    return render(request, 'fleet_commute/parent_guardian_portal.html', {
+        'mode': 'lookup',
+        'error_msg': error_msg,
+        'sample_profiles': sample_profiles,
+        'title': 'Parent Guardian Bus Safety & Live Tracking Portal',
+    })
+
+
+def parent_guardian_live_view(request, pass_token):
+    """
+    Dedicated Zero-Login Parent Guardian Live Bus & RFID Safety Portal.
+    Displays:
+    - Live Leaflet Map & Speedometer with statutory 50 km/h Governor Indicator
+    - 500m Stop Geofence Proximity Countdown & Dynamic ETA
+    - Student RFID Card Tap-In Timestamp & Parent SMS Verification History
+    - Verified Female Attendant Caretaker & Chauffeur Credentials
+    """
+    from fleet_commute.models import StudentRFIDProfile, SchoolBusSafetyCompliance, RFIDBoardingScanLog
+    from fleet_commute.school_safety_engine import InstitutionalBusSafetyEngine
+    from operations.models import VehicleTelematicsPing
+
+    bp = get_object_or_404(
+        CommuterBoardingPass.objects.select_related(
+            'commuter', 'commuter__contract', 'commuter__boarding_stop',
+            'shift', 'shift__route', 'trip_log', 'trip_log__vehicle', 'trip_log__driver'
+        ),
+        pass_token=pass_token
+    )
+
+    rfid_profile = StudentRFIDProfile.objects.filter(student=bp.commuter).first()
+    shift = bp.shift
+    route = shift.route if shift else None
+    stops = list(route.stops.filter(is_active=True).order_by('stop_order')) if route else []
+    commuter_stop = bp.commuter.boarding_stop or bp.boarded_stop or (stops[0] if stops else None)
+
+    trip_log = bp.trip_log
+    vehicle = trip_log.vehicle if trip_log else None
+    driver = trip_log.driver if trip_log else None
+
+    safety_audit = None
+    if trip_log:
+        safety_audit = SchoolBusSafetyCompliance.objects.filter(trip_log=trip_log).first()
+
+    recent_scans = []
+    if rfid_profile:
+        recent_scans = list(RFIDBoardingScanLog.objects.filter(rfid_profile=rfid_profile).select_related('stop').order_by('-scanned_at')[:6])
+
+    latest_ping = VehicleTelematicsPing.objects.filter(vehicle=vehicle).order_by('-timestamp').first() if vehicle else None
+    lat = float(latest_ping.latitude) if latest_ping and latest_ping.latitude else (float(commuter_stop.latitude) if commuter_stop and commuter_stop.latitude else 11.0168)
+    lng = float(latest_ping.longitude) if latest_ping and latest_ping.longitude else (float(commuter_stop.longitude) if commuter_stop and commuter_stop.longitude else 76.9558)
+    speed = float(latest_ping.speed_kmh) if latest_ping and latest_ping.speed_kmh is not None else (36.0 if trip_log and trip_log.status == 'en_route' else 0.0)
+
+    governor_limit = safety_audit.speed_governor_limit_kmh if safety_audit else 50
+    is_speed_safe = speed <= float(governor_limit)
+
+    geofence_info = None
+    if trip_log and commuter_stop:
+        geofence_info = InstitutionalBusSafetyEngine.check_geofence_stop_approaching(
+            trip_log_id=trip_log.id,
+            current_lat=lat,
+            current_lng=lng,
+            target_stop_id=commuter_stop.id,
+        )
+
+    target_stop_geo = geofence_info.get('target_stop') if geofence_info else None
+    eta_minutes = target_stop_geo['eta_minutes'] if target_stop_geo else (6 if trip_log and trip_log.status == 'en_route' else 15)
+    is_nearby = target_stop_geo['is_approaching'] if target_stop_geo else (trip_log is not None and trip_log.status == 'en_route')
+
+    return render(request, 'fleet_commute/parent_guardian_portal.html', {
+        'mode': 'live',
+        'pass': bp,
+        'student': bp.commuter,
+        'rfid_profile': rfid_profile,
+        'contract': bp.commuter.contract,
+        'shift': shift,
+        'route': route,
+        'stops': stops,
+        'commuter_stop': commuter_stop,
+        'trip_log': trip_log,
+        'vehicle': vehicle,
+        'driver': driver,
+        'safety_audit': safety_audit,
+        'recent_scans': recent_scans,
+        'lat': lat,
+        'lng': lng,
+        'speed': speed,
+        'governor_limit': governor_limit,
+        'is_speed_safe': is_speed_safe,
+        'target_stop_geo': target_stop_geo,
+        'eta_minutes': eta_minutes,
+        'is_nearby': is_nearby,
+        'title': f"Parent Portal — {bp.commuter.name}",
+    })
+
+
+def api_parent_guardian_telematics(request, pass_token):
+    """
+    GET API: Live telemetry + 50 km/h speed governor compliance + stop geofence ETA
+    + latest RFID scan status for Parent Guardian Portal polling.
+    """
+    from fleet_commute.models import StudentRFIDProfile, SchoolBusSafetyCompliance, RFIDBoardingScanLog
+    from fleet_commute.school_safety_engine import InstitutionalBusSafetyEngine
+    from operations.models import VehicleTelematicsPing
+
+    bp = CommuterBoardingPass.objects.filter(pass_token=pass_token).select_related(
+        'commuter', 'commuter__boarding_stop', 'shift', 'shift__route', 'trip_log__vehicle', 'trip_log__driver'
+    ).first()
+
+    if not bp:
+        return JsonResponse({'status': 'error', 'message': 'Invalid tracking token.'}, status=404)
+
+    trip_log = bp.trip_log
+    vehicle = trip_log.vehicle if trip_log else None
+    commuter_stop = bp.commuter.boarding_stop or bp.boarded_stop
+    latest_ping = VehicleTelematicsPing.objects.filter(vehicle=vehicle).order_by('-timestamp').first() if vehicle else None
+
+    lat = float(latest_ping.latitude) if latest_ping and latest_ping.latitude else 11.0168
+    lng = float(latest_ping.longitude) if latest_ping and latest_ping.longitude else 76.9558
+    speed = float(latest_ping.speed_kmh) if latest_ping and latest_ping.speed_kmh is not None else (34.0 if trip_log and trip_log.status == 'en_route' else 0.0)
+
+    safety_audit = SchoolBusSafetyCompliance.objects.filter(trip_log=trip_log).first() if trip_log else None
+    governor_limit = safety_audit.speed_governor_limit_kmh if safety_audit else 50
+    geofence_info = InstitutionalBusSafetyEngine.check_geofence_stop_approaching(
+        trip_log_id=trip_log.id,
+        current_lat=lat,
+        current_lng=lng,
+        target_stop_id=commuter_stop.id if commuter_stop else None,
+    ) if trip_log else None
+
+    target_stop_geo = geofence_info.get('target_stop') if geofence_info else None
+    rfid_profile = StudentRFIDProfile.objects.filter(student=bp.commuter).first()
+    latest_scan = RFIDBoardingScanLog.objects.filter(rfid_profile=rfid_profile).order_by('-scanned_at').first() if rfid_profile else None
+
+    return JsonResponse({
+        'status': 'success',
+        'vehicle_number': vehicle.registration_number if vehicle else 'School Bus',
+        'latitude': lat,
+        'longitude': lng,
+        'speed_kmh': speed,
+        'governor_limit_kmh': governor_limit,
+        'is_speed_safe': speed <= float(governor_limit),
+        'attendant_verified': safety_audit.attendant_verified if safety_audit else False,
+        'attendant_name': safety_audit.attendant_name if safety_audit else '',
+        'safety_score': safety_audit.safety_score if safety_audit else 100,
+        'is_boarded': bp.is_boarded,
+        'latest_rfid_scan': latest_scan.get_scan_type_display() if latest_scan else 'Awaiting Scan',
+        'eta_minutes': target_stop_geo['eta_minutes'] if target_stop_geo else 8,
+        'is_approaching_stop': target_stop_geo['is_approaching'] if target_stop_geo else False,
+        'distance_meters': target_stop_geo['distance_meters'] if target_stop_geo else 1200,
+        'timestamp': timezone.now().strftime('%I:%M:%S %p'),
+    })

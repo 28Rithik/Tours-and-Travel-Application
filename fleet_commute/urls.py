@@ -61,6 +61,15 @@ from .views import (
     api_safety_resolve_incident,
     api_safety_geofence_check,
     api_safety_metrics,
+    school_bus_safety_desk_view,
+    api_school_safety_dashboard,
+    api_school_rfid_tap,
+    api_school_verify_compliance,
+    api_school_speed_check,
+    api_school_enroll_student,
+    parent_guardian_portal_index_view,
+    parent_guardian_live_view,
+    api_parent_guardian_telematics,
 )
 
 app_name = 'fleet_commute'
@@ -165,4 +174,15 @@ urlpatterns = [
     path('api/safety/incident/resolve/', api_safety_resolve_incident, name='api_safety_resolve_incident'),
     path('api/safety/geofence/check/', api_safety_geofence_check, name='api_safety_geofence_check'),
     path('api/safety/metrics/', api_safety_metrics, name='api_safety_metrics'),
+
+    # Domain 10: Institutional School & College Bus Safety + Parent Guardian Portal
+    path('school-safety/', school_bus_safety_desk_view, name='school_bus_safety_desk'),
+    path('api/school-safety/dashboard/', api_school_safety_dashboard, name='api_school_safety_dashboard'),
+    path('api/school-safety/rfid-tap/', api_school_rfid_tap, name='api_school_rfid_tap'),
+    path('api/school-safety/verify-compliance/', api_school_verify_compliance, name='api_school_verify_compliance'),
+    path('api/school-safety/speed-check/', api_school_speed_check, name='api_school_speed_check'),
+    path('api/school-safety/enroll-student/', api_school_enroll_student, name='api_school_enroll_student'),
+    path('parent-portal/', parent_guardian_portal_index_view, name='parent_guardian_portal_index'),
+    path('parent-portal/<str:pass_token>/', parent_guardian_live_view, name='parent_guardian_live'),
+    path('api/parent-portal/<str:pass_token>/telematics/', api_parent_guardian_telematics, name='api_parent_guardian_telematics'),
 ]

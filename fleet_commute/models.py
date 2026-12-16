@@ -688,3 +688,174 @@ class CommuterTransportRequest(models.Model):
 
     def __str__(self):
         return f"{self.request_number} - {self.commuter.name} ({self.get_request_type_display()})"
+
+
+# ==============================================================================
+# Domain 10: Institutional School & College Bus Safety + Parent Guardian Portal
+# ==============================================================================
+
+def generate_guardian_pin():
+    return f"{random.randint(1000, 9999)}"
+
+
+class StudentRFIDProfile(models.Model):
+    """
+    Links a student CommuterManifest entry to an encrypted RFID smart card,
+    guardian contact credentials, emergency medical alerts, and authorized pickup list.
+    """
+    student = models.OneToOneField(
+        'fleet_contracts.CommuterManifest',
+        on_delete=models.CASCADE,
+        related_name='rfid_profile'
+    )
+    rfid_card_uid = models.CharField(
+        max_length=64,
+        unique=True,
+        db_index=True,
+        help_text="RFID Smart Card Hex/Tag UID (e.g. RFID-STU-2026-001)"
+    )
+    guardian_name = models.CharField(max_length=150, help_text="Primary Parent or Guardian Full Name")
+    guardian_phone = models.CharField(max_length=30, help_text="WhatsApp & SMS Alert Phone Number")
+    guardian_email = models.EmailField(blank=True)
+    guardian_access_pin = models.CharField(
+        max_length=8,
+        default=generate_guardian_pin,
+        help_text="4-digit Parent Portal verification PIN"
+    )
+    blood_group = models.CharField(max_length=15, blank=True, help_text="e.g. O+, A+, B-")
+    medical_notes = models.CharField(max_length=255, blank=True, help_text="Allergies or emergency notes")
+    authorized_pickup_persons = models.JSONField(
+        default=list,
+        blank=True,
+        help_text="Authorized guardians allowed at bus stop pickup [{'name': '...', 'relation': '...', 'phone': '...'}]"
+    )
+    sms_alerts_enabled = models.BooleanField(default=True)
+    is_card_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['student__name']
+        verbose_name = 'Student RFID & Guardian Profile'
+        verbose_name_plural = 'Student RFID & Guardian Profiles'
+
+    def __str__(self):
+        return f"{self.student.name} [{self.rfid_card_uid}] — Guardian: {self.guardian_name}"
+
+
+class SchoolBusSafetyCompliance(models.Model):
+    """
+    Daily Statutory Compliance & Safety Audit for Institutional School/College Trips.
+    Tracks Female Attendant/Caretaker verification, RTO 50 km/h Speed Governor telemetry,
+    CCTV DVR status, AIS-140 GPS, and emergency exit readiness.
+    """
+    STATUS_CHOICES = [
+        ('pending_check', '⏳ Pre-Trip Audit Pending'),
+        ('cleared', '✅ Cleared & Compliant'),
+        ('speed_breach', '🚨 Speed Governor Breach (>50 km/h)'),
+        ('attendant_missing', '⚠️ Caretaker / Safety Gear Non-Compliant'),
+    ]
+
+    trip_log = models.OneToOneField(
+        'fleet_contracts.ContractTripLog',
+        on_delete=models.CASCADE,
+        related_name='school_safety_audit'
+    )
+    vehicle = models.ForeignKey(
+        Vehicle,
+        on_delete=models.CASCADE,
+        related_name='school_safety_audits'
+    )
+    attendant_name = models.CharField(
+        max_length=150,
+        blank=True,
+        help_text="Female Attendant / Caretaker Full Name on Duty"
+    )
+    attendant_phone = models.CharField(max_length=30, blank=True)
+    attendant_badge_id = models.CharField(max_length=50, blank=True)
+    attendant_verified = models.BooleanField(default=False)
+
+    speed_governor_limit_kmh = models.PositiveIntegerField(
+        default=50,
+        help_text="Statutory School Bus speed limiter threshold (max 50 km/h)"
+    )
+    speed_governor_seal_verified = models.BooleanField(default=True)
+    max_recorded_speed_kmh = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal('0.00'))
+    speed_violations_count = models.PositiveIntegerField(default=0)
+
+    cctv_dvr_operational = models.BooleanField(default=True, verbose_name="Dual CCTV DVR Recording")
+    first_aid_and_extinguisher_ok = models.BooleanField(default=True, verbose_name="First Aid & Fire Extinguisher Ready")
+    ais140_gps_active = models.BooleanField(default=True, verbose_name="AIS-140 GPS & Panic Button Active")
+    emergency_exit_clear = models.BooleanField(default=True, verbose_name="Emergency Exit & Hammers Verified")
+
+    safety_score = models.PositiveIntegerField(default=100)
+    status = models.CharField(max_length=30, choices=STATUS_CHOICES, default='pending_check')
+    audited_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    audited_at = models.DateTimeField(default=timezone.now)
+    notes = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ['-audited_at']
+        verbose_name = 'School Bus Safety Compliance'
+        verbose_name_plural = 'School Bus Safety Compliance Audits'
+
+    def __str__(self):
+        return f"Safety Audit: {self.vehicle.registration_number} [{self.get_status_display()}]"
+
+
+class RFIDBoardingScanLog(models.Model):
+    """
+    Immutable audit log of every student RFID card tap-in / tap-out event on a school bus,
+    recording GPS fix, vehicle speed, and parent notification dispatch status.
+    """
+    SCAN_TYPES = [
+        ('tap_in_boarding', '🟢 Tap-In (Boarded Bus)'),
+        ('tap_out_campus', '🏫 Tap-Out (Reached School/College Campus)'),
+        ('tap_out_home', '🏠 Tap-Out (Dropped Safely at Stop)'),
+        ('absent_no_show', '⚪ Marked Absent / Parent Leave'),
+    ]
+
+    rfid_profile = models.ForeignKey(
+        StudentRFIDProfile,
+        on_delete=models.CASCADE,
+        related_name='scan_logs'
+    )
+    boarding_pass = models.ForeignKey(
+        CommuterBoardingPass,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='rfid_scans'
+    )
+    trip_log = models.ForeignKey(
+        'fleet_contracts.ContractTripLog',
+        on_delete=models.CASCADE,
+        related_name='rfid_scans'
+    )
+    scan_type = models.CharField(max_length=30, choices=SCAN_TYPES, default='tap_in_boarding')
+    stop = models.ForeignKey(
+        BaseRouteStop,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True
+    )
+    latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    recorded_speed_kmh = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal('0.00'))
+
+    parent_alert_sent = models.BooleanField(default=True)
+    parent_alert_channel = models.CharField(max_length=50, default='WhatsApp / SMS')
+    parent_alert_message = models.TextField(blank=True)
+    scanned_at = models.DateTimeField(default=timezone.now, db_index=True)
+
+    class Meta:
+        ordering = ['-scanned_at']
+        verbose_name = 'RFID Student Boarding Scan'
+        verbose_name_plural = 'RFID Student Boarding Scans'
+        indexes = [
+            models.Index(fields=['trip_log', '-scanned_at'], name='idx_rfid_trip_scanned'),
+            models.Index(fields=['rfid_profile', '-scanned_at'], name='idx_rfid_prof_scanned'),
+        ]
+
+    def __str__(self):
+        return f"{self.rfid_profile.student.name} — {self.get_scan_type_display()} @ {self.scanned_at.strftime('%I:%M %p')}"

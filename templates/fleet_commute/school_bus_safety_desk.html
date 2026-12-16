@@ -1,0 +1,526 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}School &amp; College Bus Safety Desk | TravelERP{% endblock %}
+{% block header_title %}Institutional School &amp; College Bus Safety{% endblock %}
+
+{% block breadcrumbs %}
+<div class="px-4 py-2 border-b border-gray-200 dark:border-gray-800 text-xs text-gray-500 dark:text-gray-400 flex items-center gap-2">
+    <a href="{% url 'dashboard' %}" class="hover:text-primary-600 dark:hover:text-primary-400">Operations Desk</a>
+    <span>/</span>
+    <a href="{% url 'safety-root' %}" class="hover:text-primary-600 dark:hover:text-primary-400">Safety &amp; Compliance</a>
+    <span>/</span>
+    <span class="text-gray-900 dark:text-white font-semibold">School &amp; College Bus Safety</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="p-4 md:p-6 space-y-6">
+
+  <!-- Studio Header -->
+  <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-5 shadow-sm">
+    <div class="flex items-center gap-3">
+      <div class="w-11 h-11 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl">
+        <i class="fa-solid fa-bus-simple"></i>
+      </div>
+      <div>
+        <h1 class="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2 flex-wrap">
+          Institutional School &amp; College Bus Safety Desk
+          <span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200 font-semibold uppercase tracking-wider">Domain 10</span>
+        </h1>
+        <p class="text-xs text-gray-500 dark:text-gray-400">
+          RFID Smart Card Boarding &bull; 50 km/h Speed Governor Telemetry &bull; Female Caretaker Audit &bull; Parent Guardian Portal
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2.5 flex-wrap">
+      <form method="GET" class="flex items-center gap-2">
+        <select name="contract_id" onchange="this.form.submit()" class="text-xs border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+          <option value="">All Institutional Contracts</option>
+          {% for c in contracts %}
+            <option value="{{ c.id }}" {% if selected_contract and selected_contract.id == c.id %}selected{% endif %}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </form>
+      <a href="/parent-portal/" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 shadow-sm">
+        <i class="fa-solid fa-user-shield"></i> Parent Guardian Portal
+      </a>
+      <button onclick="openModal('enrollStudentModal')" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 shadow-sm">
+        <i class="fa-solid fa-id-card"></i> Enroll Student RFID
+      </button>
+    </div>
+  </div>
+
+  <!-- 4 Solid KPI Cards -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div class="rounded-xl p-4 text-white shadow-sm bg-blue-600">
+      <div class="text-xs font-medium uppercase tracking-wider opacity-90">Monitored School Buses</div>
+      <div class="text-3xl font-extrabold mt-1">{{ kpi.active_buses_count }}</div>
+      <div class="text-xs mt-1 opacity-85"><i class="fa-solid fa-satellite-dish"></i> {{ kpi.governor_compliance_pct }}% Governor (&le;50 km/h)</div>
+    </div>
+
+    <div class="rounded-xl p-4 text-white shadow-sm bg-emerald-600">
+      <div class="text-xs font-medium uppercase tracking-wider opacity-90">RFID Students Boarded</div>
+      <div class="text-3xl font-extrabold mt-1">{{ kpi.boarded_today_count }} / {{ kpi.enrolled_students }}</div>
+      <div class="text-xs mt-1 opacity-85"><i class="fa-solid fa-address-card"></i> {{ kpi.rfid_cards_active }} Active RFID Cards</div>
+    </div>
+
+    <div class="rounded-xl p-4 text-white shadow-sm bg-amber-600">
+      <div class="text-xs font-medium uppercase tracking-wider opacity-90">Female Caretaker Audit</div>
+      <div class="text-3xl font-extrabold mt-1">{{ kpi.attendant_compliance_pct }}%</div>
+      <div class="text-xs mt-1 opacity-85"><i class="fa-solid fa-person-dress"></i> Statutory Primary Bus Guardrail</div>
+    </div>
+
+    <div class="rounded-xl p-4 text-white shadow-sm {% if kpi.speed_breaches_count > 0 %}bg-rose-600{% else %}bg-slate-700{% endif %}">
+      <div class="text-xs font-medium uppercase tracking-wider opacity-90">Speed Governor Alerts</div>
+      <div class="text-3xl font-extrabold mt-1">{{ kpi.speed_breaches_count }}</div>
+      <div class="text-xs mt-1 opacity-85"><i class="fa-solid fa-gauge-high"></i> Auto-SLA Deduction Enabled</div>
+    </div>
+  </div>
+
+  <!-- Main 2-Column Operations Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <!-- Left 2 Columns: Bus Safety Audit & Student RFID Roster -->
+    <div class="lg:col-span-2 space-y-6">
+
+      <!-- School Bus Trips & Speed Governor Audit -->
+      <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-5 shadow-sm space-y-4">
+        <div class="flex justify-between items-center flex-wrap gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+              <i class="fa-solid fa-shield-halved text-amber-600"></i> Active School Bus Routes &amp; Statutory Gate
+            </h2>
+            <p class="text-xs text-gray-500 dark:text-gray-400">50 km/h speed governor verification, female attendant sign-off, and live speed checks</p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead class="bg-gray-50 dark:bg-gray-700/50 text-gray-500 dark:text-gray-400 uppercase font-semibold text-[11px] border-b border-gray-200 dark:border-gray-700">
+              <tr>
+                <th class="py-2.5 px-2">Route &amp; Shift</th>
+                <th class="py-2.5 px-2">Bus &amp; Captain</th>
+                <th class="py-2.5 px-2">Caretaker</th>
+                <th class="py-2.5 px-2">Speed</th>
+                <th class="py-2.5 px-2">Status</th>
+                <th class="py-2.5 px-2 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200 dark:divide-gray-700 text-gray-800 dark:text-gray-200">
+              {% for trip in trips %}
+              <tr class="hover:bg-gray-50/80 dark:hover:bg-gray-700/40">
+                <td class="py-2.5 px-2 max-w-[160px]">
+                  <div class="font-bold text-gray-900 dark:text-white truncate" title="{{ trip.shift.route.name }}">{{ trip.shift.route.name }}</div>
+                  <div class="text-[11px] text-gray-500">{{ trip.date|date:"d M" }} &bull; {{ trip.shift.timing|time:"h:i A" }}</div>
+                </td>
+                <td class="py-2.5 px-2">
+                  <div class="font-mono font-bold text-blue-600 dark:text-blue-400">{{ trip.vehicle.registration_number|default:"Unassigned" }}</div>
+                  <div class="text-[11px] text-gray-500 truncate max-w-[110px]">{{ trip.driver.name|default:"Pending Captain" }}</div>
+                </td>
+                <td class="py-2.5 px-2">
+                  {% if trip.school_safety_audit and trip.school_safety_audit.attendant_verified %}
+                    <div class="font-semibold text-emerald-700 dark:text-emerald-400"><i class="fa-solid fa-circle-check"></i> {{ trip.school_safety_audit.attendant_name }}</div>
+                    <div class="text-[10px] text-gray-500">{{ trip.school_safety_audit.attendant_phone }}</div>
+                  {% else %}
+                    <span class="text-amber-700 dark:text-amber-400 font-semibold"><i class="fa-solid fa-clock"></i> Pending</span>
+                  {% endif %}
+                </td>
+                <td class="py-2.5 px-2 font-mono whitespace-nowrap">
+                  {% if trip.school_safety_audit %}
+                    <span class="font-bold">{{ trip.school_safety_audit.max_recorded_speed_kmh }}</span>/{{ trip.school_safety_audit.speed_governor_limit_kmh }}
+                  {% else %}
+                    0/50
+                  {% endif %}
+                </td>
+                <td class="py-2.5 px-2 whitespace-nowrap">
+                  {% if trip.school_safety_audit %}
+                    {% if trip.school_safety_audit.status == 'cleared' %}
+                      <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">Cleared ({{ trip.school_safety_audit.safety_score }}%)</span>
+                    {% elif trip.school_safety_audit.status == 'speed_breach' %}
+                      <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800">Speed Breach</span>
+                    {% else %}
+                      <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">{{ trip.school_safety_audit.get_status_display }}</span>
+                    {% endif %}
+                  {% else %}
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300">Pending</span>
+                  {% endif %}
+                </td>
+                <td class="py-2.5 px-2 text-right whitespace-nowrap">
+                  <div class="inline-flex items-center gap-1">
+                    <button onclick="openComplianceModal({{ trip.id }}, '{{ trip.vehicle.registration_number|default:"Bus"|escapejs }}')" class="px-2 py-1 text-[10px] font-bold rounded bg-emerald-600 text-white hover:bg-emerald-700">
+                      <i class="fa-solid fa-clipboard-check"></i> Gate
+                    </button>
+                    <button onclick="openSpeedModal({{ trip.id }}, '{{ trip.vehicle.registration_number|default:"Bus"|escapejs }}')" class="px-2 py-1 text-[10px] font-bold rounded bg-amber-600 text-white hover:bg-amber-700">
+                      <i class="fa-solid fa-gauge-high"></i> Speed
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="6" class="py-6 text-center text-gray-500">No school/college contract trips scheduled yet for this filter.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Student RFID Manifest & Parent Portal Links -->
+      <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-5 shadow-sm space-y-4">
+        <div class="flex justify-between items-center">
+          <div>
+            <h2 class="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+              <i class="fa-solid fa-graduation-cap text-blue-600"></i> Enrolled Students &amp; RFID Smart Cards
+            </h2>
+            <p class="text-xs text-gray-500 dark:text-gray-400">Tap RFID cards into active buses or open live Parent Guardian Tracking</p>
+          </div>
+          <span class="text-xs font-semibold text-gray-500">{{ students|length }} Students</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead class="bg-gray-50 dark:bg-gray-700/50 text-gray-500 dark:text-gray-400 uppercase font-semibold text-[11px] border-b border-gray-200 dark:border-gray-700">
+              <tr>
+                <th class="py-2.5 px-3">Student &amp; Grade</th>
+                <th class="py-2.5 px-3">RFID Card UID</th>
+                <th class="py-2.5 px-3">Guardian &amp; PIN</th>
+                <th class="py-2.5 px-3">Pickup Stop</th>
+                <th class="py-2.5 px-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200 dark:divide-gray-700 text-gray-800 dark:text-gray-200">
+              {% for stu in students %}
+              <tr class="hover:bg-gray-50/80 dark:hover:bg-gray-700/40">
+                <td class="py-2.5 px-3">
+                  <div class="font-bold text-gray-900 dark:text-white">{{ stu.name }}</div>
+                  <div class="text-[11px] text-gray-500">{{ stu.commuter_id }} &bull; {{ stu.department_or_grade|default:"Student" }}</div>
+                </td>
+                <td class="py-2.5 px-3 font-mono font-semibold text-blue-600 dark:text-blue-400">
+                  {% if stu.rfid_profile %}
+                    {{ stu.rfid_profile.rfid_card_uid }}
+                  {% else %}
+                    <span class="text-gray-400 italic">Not Issued</span>
+                  {% endif %}
+                </td>
+                <td class="py-2.5 px-3">
+                  {% if stu.rfid_profile %}
+                    <div class="font-semibold">{{ stu.rfid_profile.guardian_name }}</div>
+                    <div class="text-[10px] text-gray-500 font-mono">{{ stu.rfid_profile.guardian_phone }} &bull; PIN: <strong>{{ stu.rfid_profile.guardian_access_pin }}</strong></div>
+                  {% else %}
+                    <div>{{ stu.emergency_contact_name|default:"Parent" }}</div>
+                    <div class="text-[10px] text-gray-500">{{ stu.emergency_contact_phone }}</div>
+                  {% endif %}
+                </td>
+                <td class="py-2.5 px-3 text-gray-600 dark:text-gray-400">
+                  {{ stu.boarding_stop.name|default:stu.pickup_address|default:"Main Gate" }}
+                </td>
+                <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                  {% if stu.rfid_profile %}
+                  <button onclick="prefillRfidTap('{{ stu.rfid_profile.rfid_card_uid|escapejs }}')" class="px-2 py-1 text-[11px] font-bold rounded bg-blue-600 text-white hover:bg-blue-700">
+                    <i class="fa-solid fa-wifi"></i> Swipe Tap
+                  </button>
+                  {% endif %}
+                  {% with bp=stu.boarding_passes.first %}
+                    {% if bp %}
+                    <a href="/parent-portal/{{ bp.pass_token }}/" target="_blank" class="px-2 py-1 text-[11px] font-bold rounded border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700">
+                      <i class="fa-solid fa-location-dot"></i> Track
+                    </a>
+                    {% endif %}
+                  {% endwith %}
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="5" class="py-6 text-center text-gray-500">No students enrolled yet. Click "Enroll Student RFID" to add students.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right Column: RFID Reader Simulator & Live Parent SMS Ledger -->
+    <div class="space-y-6">
+
+      <!-- Hardware RFID Reader Simulator -->
+      <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-5 shadow-sm space-y-3">
+        <div class="flex items-center gap-2 text-sm font-bold text-gray-900 dark:text-white">
+          <i class="fa-solid fa-id-badge text-blue-600"></i>
+          <span>Bus RFID Reader Gate Simulator</span>
+        </div>
+        <p class="text-xs text-gray-500 dark:text-gray-400">Simulate student NFC/RFID card tap on bus entry to verify boarding &amp; parent SMS alerts.</p>
+
+        <div class="space-y-3 text-xs">
+          <div>
+            <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1">RFID Card UID</label>
+            <input type="text" id="simRfidUid" placeholder="e.g. RFID-STU-2026-001" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 font-mono bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+          </div>
+          <div>
+            <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1">Active School Trip</label>
+            <select id="simTripId" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+              {% for trip in trips %}
+                <option value="{{ trip.id }}">{{ trip.shift.route.name }} ({{ trip.vehicle.registration_number|default:"Bus" }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1">Scan Event</label>
+            <select id="simScanType" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+              <option value="tap_in_boarding">Tap-In (Boarded Bus)</option>
+              <option value="tap_out_campus">Tap-Out (Reached Campus)</option>
+              <option value="tap_out_home">Tap-Out (Dropped at Home Stop)</option>
+              <option value="absent_no_show">Mark Absent / Leave</option>
+            </select>
+          </div>
+          <button onclick="submitRfidTap()" class="w-full py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm flex items-center justify-center gap-2">
+            <i class="fa-solid fa-wifi"></i> Trigger RFID Tap &amp; Notify Parent
+          </button>
+        </div>
+      </div>
+
+      <!-- Recent RFID Scans & Parent Alert Feed -->
+      <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-5 shadow-sm space-y-3">
+        <div class="flex justify-between items-center">
+          <h3 class="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2">
+            <i class="fa-solid fa-comment-sms text-emerald-600"></i> Parent SMS &amp; RFID Tap Ledger
+          </h3>
+          <span class="text-[11px] font-semibold text-emerald-600">Live</span>
+        </div>
+
+        <div class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
+          {% for scan in recent_scans %}
+          <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-700/40 border border-gray-200 dark:border-gray-700 text-xs space-y-1">
+            <div class="flex justify-between items-start">
+              <span class="font-bold text-gray-900 dark:text-white">{{ scan.rfid_profile.student.name }}</span>
+              <span class="text-[10px] font-mono text-gray-500">{{ scan.scanned_at|date:"H:i" }}</span>
+            </div>
+            <div class="text-[11px] font-semibold text-blue-600 dark:text-blue-400">{{ scan.get_scan_type_display }}</div>
+            <div class="text-[11px] text-gray-600 dark:text-gray-300 leading-snug">{{ scan.parent_alert_message|truncatechars:120 }}</div>
+            <div class="flex justify-between items-center pt-1 text-[10px] text-gray-500">
+              <span><i class="fa-solid fa-check-double text-emerald-500"></i> SMS/WA Dispatched</span>
+              {% if scan.boarding_pass %}
+                <a href="/parent-portal/{{ scan.boarding_pass.pass_token }}/" target="_blank" class="font-bold text-amber-600 hover:underline">Parent Link &rarr;</a>
+              {% endif %}
+            </div>
+          </div>
+          {% empty %}
+          <div class="text-xs text-gray-500 text-center py-6">No RFID tap logs recorded yet today.</div>
+          {% endfor %}
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Modal 1: Verify Caretaker & School Bus Safety Gate -->
+<div id="complianceModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+  <div class="bg-white dark:bg-gray-800 rounded-xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-gray-200 dark:border-gray-700">
+    <div class="flex justify-between items-center border-b pb-3 border-gray-200 dark:border-gray-700">
+      <h3 class="font-bold text-sm text-gray-900 dark:text-white">Verify Female Caretaker &amp; School Bus Gate (<span id="compVehicleReg"></span>)</h3>
+      <button onclick="closeModal('complianceModal')" class="text-gray-400 hover:text-gray-600">&times;</button>
+    </div>
+    <input type="hidden" id="compTripId">
+    <div class="space-y-3 text-xs">
+      <div>
+        <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1">Female Attendant / Caretaker Full Name *</label>
+        <input type="text" id="compAttendantName" value="Smt. Kavitha Selvam" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg p-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1">Attendant Phone</label>
+          <input type="text" id="compAttendantPhone" value="+91 98422 55667" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg p-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1">Badge ID</label>
+          <input type="text" id="compBadgeId" value="ATT-TN-402" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg p-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <label class="flex items-center gap-2"><input type="checkbox" id="compGovSeal" checked> 50 km/h Governor Sealed</label>
+        <label class="flex items-center gap-2"><input type="checkbox" id="compCctv" checked> Dual CCTV DVR Active</label>
+        <label class="flex items-center gap-2"><input type="checkbox" id="compFirstAid" checked> First Aid &amp; Extinguisher</label>
+        <label class="flex items-center gap-2"><input type="checkbox" id="compAis140" checked> AIS-140 Panic GPS</label>
+      </div>
+    </div>
+    <div class="flex justify-end gap-2 pt-3 border-t border-gray-200 dark:border-gray-700">
+      <button onclick="closeModal('complianceModal')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300">Cancel</button>
+      <button onclick="submitComplianceAudit()" class="px-4 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700">Verify &amp; Clear Bus</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 2: Speed Governor Check -->
+<div id="speedModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+  <div class="bg-white dark:bg-gray-800 rounded-xl max-w-sm w-full p-6 shadow-2xl space-y-4 border border-gray-200 dark:border-gray-700">
+    <div class="flex justify-between items-center border-b pb-3 border-gray-200 dark:border-gray-700">
+      <h3 class="font-bold text-sm text-gray-900 dark:text-white">Speed Governor Telemetry Test (<span id="spdVehicleReg"></span>)</h3>
+      <button onclick="closeModal('speedModal')" class="text-gray-400 hover:text-gray-600">&times;</button>
+    </div>
+    <input type="hidden" id="spdTripId">
+    <div class="space-y-3 text-xs">
+      <div>
+        <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1">Simulated Telematics Speed (km/h)</label>
+        <input type="number" id="spdValue" value="58" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg p-2 font-mono font-bold bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+        <p class="text-[11px] text-gray-500 mt-1">Values &gt; 50 km/h trigger automatic SLA penalty &amp; DriverBehaviorLog.</p>
+      </div>
+    </div>
+    <div class="flex justify-end gap-2 pt-3 border-t border-gray-200 dark:border-gray-700">
+      <button onclick="closeModal('speedModal')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300">Cancel</button>
+      <button onclick="submitSpeedCheck()" class="px-4 py-1.5 text-xs font-bold rounded-lg bg-amber-600 text-white hover:bg-amber-700">Evaluate Speed</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 3: Enroll Student RFID -->
+<div id="enrollStudentModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+  <div class="bg-white dark:bg-gray-800 rounded-xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-gray-200 dark:border-gray-700">
+    <div class="flex justify-between items-center border-b pb-3 border-gray-200 dark:border-gray-700">
+      <h3 class="font-bold text-sm text-gray-900 dark:text-white">Enroll Student &amp; Issue RFID Smart Card</h3>
+      <button onclick="closeModal('enrollStudentModal')" class="text-gray-400 hover:text-gray-600">&times;</button>
+    </div>
+    <div class="space-y-3 text-xs">
+      <div>
+        <label class="block font-semibold mb-1">Institutional Contract</label>
+        <select id="enrContractId" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg p-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+          {% for c in contracts %}
+            <option value="{{ c.id }}">{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block font-semibold mb-1">Student Name *</label>
+          <input type="text" id="enrName" placeholder="Ananya Karthik" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg p-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Roll Number *</label>
+          <input type="text" id="enrRoll" placeholder="STU-2026-101" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg p-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block font-semibold mb-1">Class / Department</label>
+          <input type="text" id="enrGrade" value="Grade 7-B" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg p-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">RFID Card UID</label>
+          <input type="text" id="enrRfid" placeholder="Auto-generated if blank" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg p-2 font-mono bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block font-semibold mb-1">Guardian Name *</label>
+          <input type="text" id="enrGuardianName" placeholder="Karthik Subramanian" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg p-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Guardian Phone *</label>
+          <input type="text" id="enrGuardianPhone" placeholder="+91 98421 77889" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg p-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+        </div>
+      </div>
+    </div>
+    <div class="flex justify-end gap-2 pt-3 border-t border-gray-200 dark:border-gray-700">
+      <button onclick="closeModal('enrollStudentModal')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300">Cancel</button>
+      <button onclick="submitEnrollStudent()" class="px-4 py-1.5 text-xs font-bold rounded-lg bg-blue-600 text-white hover:bg-blue-700">Enroll Student</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+function prefillRfidTap(uid) {
+  document.getElementById('simRfidUid').value = uid;
+}
+
+function openComplianceModal(tripId, reg) {
+  document.getElementById('compTripId').value = tripId;
+  document.getElementById('compVehicleReg').innerText = reg;
+  openModal('complianceModal');
+}
+
+function openSpeedModal(tripId, reg) {
+  document.getElementById('spdTripId').value = tripId;
+  document.getElementById('spdVehicleReg').innerText = reg;
+  openModal('speedModal');
+}
+
+async function submitRfidTap() {
+  const payload = {
+    rfid_card_uid: document.getElementById('simRfidUid').value,
+    trip_log_id: document.getElementById('simTripId').value,
+    scan_type: document.getElementById('simScanType').value,
+  };
+  const res = await fetch('/commute/api/school-safety/rfid-tap/', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json();
+  alert(data.parent_alert_message || data.message);
+  if (data.success) window.location.reload();
+}
+
+async function submitComplianceAudit() {
+  const payload = {
+    trip_log_id: document.getElementById('compTripId').value,
+    attendant_name: document.getElementById('compAttendantName').value,
+    attendant_phone: document.getElementById('compAttendantPhone').value,
+    attendant_badge_id: document.getElementById('compBadgeId').value,
+    speed_governor_seal_verified: document.getElementById('compGovSeal').checked,
+    cctv_dvr_operational: document.getElementById('compCctv').checked,
+    first_aid_and_extinguisher_ok: document.getElementById('compFirstAid').checked,
+    ais140_gps_active: document.getElementById('compAis140').checked,
+  };
+  const res = await fetch('/commute/api/school-safety/verify-compliance/', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json();
+  alert(data.success ? `Verified! Safety Score: ${data.safety_score}% (${data.status_display})` : data.message);
+  if (data.success) window.location.reload();
+}
+
+async function submitSpeedCheck() {
+  const payload = {
+    trip_log_id: document.getElementById('spdTripId').value,
+    recorded_speed_kmh: document.getElementById('spdValue').value,
+  };
+  const res = await fetch('/commute/api/school-safety/speed-check/', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json();
+  alert(data.is_speed_breach ? `SPEED GOVERNOR BREACH: ${data.recorded_speed_kmh} km/h > ${data.speed_limit_kmh} km/h! SLA Penalty Applied.` : `Compliant: ${data.recorded_speed_kmh} km/h within ${data.speed_limit_kmh} km/h limit.`);
+  window.location.reload();
+}
+
+async function submitEnrollStudent() {
+  const payload = {
+    contract_id: document.getElementById('enrContractId').value,
+    student_name: document.getElementById('enrName').value,
+    roll_number: document.getElementById('enrRoll').value,
+    grade_or_dept: document.getElementById('enrGrade').value,
+    rfid_card_uid: document.getElementById('enrRfid').value,
+    guardian_name: document.getElementById('enrGuardianName').value,
+    guardian_phone: document.getElementById('enrGuardianPhone').value,
+  };
+  const res = await fetch('/commute/api/school-safety/enroll-student/', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json();
+  alert(data.success ? `Enrolled ${data.student_name} (${data.rfid_card_uid}). Guardian PIN: ${data.guardian_access_pin}` : data.message);
+  if (data.success) window.location.reload();
+}
+</script>
+{% endblock %}

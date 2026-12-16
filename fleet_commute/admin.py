@@ -22,6 +22,9 @@ from .models import (
     SeatMarketplaceRelease,
     CommuterTrustScore,
     LostAndFoundItem,
+    StudentRFIDProfile,
+    SchoolBusSafetyCompliance,
+    RFIDBoardingScanLog,
 )
 
 
@@ -842,6 +845,27 @@ class LostAndFoundItemAdmin(ModelAdmin):
             '<span style="background: {}; color: #fff; padding: 2px 8px; border-radius: 6px; font-weight: 600; font-size: 11px;">{}</span>',
             color, obj.get_status_display()
         )
+
+
+@admin.register(StudentRFIDProfile)
+class StudentRFIDProfileAdmin(ModelAdmin):
+    list_display = ('rfid_card_uid', 'student', 'guardian_name', 'guardian_phone', 'guardian_access_pin', 'sms_alerts_enabled', 'is_card_active')
+    list_filter = ('is_card_active', 'sms_alerts_enabled')
+    search_fields = ('rfid_card_uid', 'student__name', 'student__commuter_id', 'guardian_name', 'guardian_phone')
+
+
+@admin.register(SchoolBusSafetyCompliance)
+class SchoolBusSafetyComplianceAdmin(ModelAdmin):
+    list_display = ('vehicle', 'trip_log', 'attendant_name', 'attendant_verified', 'speed_governor_limit_kmh', 'max_recorded_speed_kmh', 'safety_score', 'status')
+    list_filter = ('status', 'attendant_verified', 'speed_governor_seal_verified')
+    search_fields = ('vehicle__registration_number', 'attendant_name', 'attendant_badge_id')
+
+
+@admin.register(RFIDBoardingScanLog)
+class RFIDBoardingScanLogAdmin(ModelAdmin):
+    list_display = ('scanned_at', 'rfid_profile', 'scan_type', 'stop', 'recorded_speed_kmh', 'parent_alert_sent')
+    list_filter = ('scan_type', 'parent_alert_sent', 'scanned_at')
+    search_fields = ('rfid_profile__rfid_card_uid', 'rfid_profile__student__name')
 
 
 

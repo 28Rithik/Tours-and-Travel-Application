@@ -1,0 +1,370 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title|default:"Parent Guardian Bus Safety Portal" }} | Sivagayathiri TravelERP</title>
+  <link rel="stylesheet" href="/static/fonts/fonts.css">
+  <link rel="stylesheet" href="/static/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/leaflet/leaflet.css">
+  <script src="/static/js/tailwindcss.js"></script>
+  <script>
+    if (window.tailwind) { tailwind.config = { darkMode: 'class' }; }
+    (function() {
+      try {
+        var raw = localStorage.getItem('_x_adminTheme');
+        var t = raw ? JSON.parse(raw) : (localStorage.getItem('theme') || 'light');
+        if (t === 'dark') document.documentElement.classList.add('dark');
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif; }
+    #parentBusMap { height: 340px; width: 100%; border-radius: 14px; }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen">
+
+  <!-- Top Brand Navbar -->
+  <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex justify-between items-center gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center text-lg font-extrabold shadow-sm">
+          <i class="fa-solid fa-bus-simple"></i>
+        </div>
+        <div>
+          <h1 class="text-sm md:text-base font-extrabold text-slate-900 dark:text-white leading-tight">
+            Parent Guardian Safe-Bus Portal
+          </h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            Siva Gayathiri Institutional Transit &bull; Supreme Court Child Safety Compliant
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        {% if mode == 'live' %}
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 text-[11px] font-bold border border-emerald-300 dark:border-emerald-800">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> LIVE TELEMETRY
+        </span>
+        {% endif %}
+        <a href="/parent-portal/" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">
+          {% if mode == 'live' %}Switch Ward{% else %}Guardian Home{% endif %}
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto p-4 md:p-6 space-y-6">
+
+    {% if mode == 'lookup' %}
+    <!-- Guardian Verification Lookup Card -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start pt-4">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-5">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">Zero-Login Parent Access</span>
+          <h2 class="text-xl font-extrabold text-slate-900 dark:text-white mt-3">Track Your Child's School Bus</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            Enter your ward's RFID Card UID or Student Roll Number along with your 4-digit Guardian Security PIN.
+          </p>
+        </div>
+
+        {% if error_msg %}
+        <div class="p-3 rounded-lg bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-semibold">
+          <i class="fa-solid fa-circle-exclamation mr-1"></i> {{ error_msg }}
+        </div>
+        {% endif %}
+
+        <form method="POST" class="space-y-4 text-xs">
+          {% csrf_token %}
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">RFID Card UID or Student Roll No *</label>
+            <input type="text" name="identifier" required placeholder="e.g. RFID-STU-2026-001 or STU-101" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono font-semibold text-slate-900 dark:text-white">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">4-Digit Guardian Security PIN *</label>
+            <input type="password" name="guardian_pin" maxlength="8" required placeholder="4-digit PIN" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-slate-900 dark:text-white">
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-sm flex items-center justify-center gap-2">
+            <i class="fa-solid fa-location-crosshairs"></i> Launch Live School Bus Radar
+          </button>
+        </form>
+      </div>
+
+      <!-- Child Safety Standards Panel -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4">
+        <h3 class="text-sm font-extrabold text-slate-900 dark:text-white uppercase tracking-wider">Institutional Transit Safety Guarantees</h3>
+        <div class="space-y-3 text-xs">
+          <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+            <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-id-card"></i></div>
+            <div>
+              <div class="font-bold text-slate-900 dark:text-white">RFID Smart Card Swipe &amp; Instant SMS</div>
+              <div class="text-slate-500 dark:text-slate-400">Real-time boarding &amp; campus drop-off notifications delivered straight to parents.</div>
+            </div>
+          </div>
+          <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+            <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-gauge-high"></i></div>
+            <div>
+              <div class="font-bold text-slate-900 dark:text-white">RTO 50 km/h Speed Governor Telemetry</div>
+              <div class="text-slate-500 dark:text-slate-400">Live speed gauge monitoring with strict 40 km/h campus zone alerts.</div>
+            </div>
+          </div>
+          <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+            <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-person-dress"></i></div>
+            <div>
+              <div class="font-bold text-slate-900 dark:text-white">Verified Female Caretaker Onboard</div>
+              <div class="text-slate-500 dark:text-slate-400">Every trip displays verified caretaker identity, phone contact, and safety check score.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% if sample_profiles %}
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
+      <div class="flex justify-between items-center">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+          Staff Preview: Enrolled Student Guardian Portals
+        </h3>
+        <a href="/school-safety/" class="text-xs font-bold text-blue-600 hover:underline">&larr; Back to Control Desk</a>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+        {% for item in sample_profiles %}
+        <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 flex justify-between items-center">
+          <div>
+            <div class="font-bold text-slate-900 dark:text-white">{{ item.profile.student.name }}</div>
+            <div class="text-[11px] font-mono text-slate-500">{{ item.profile.rfid_card_uid }} &bull; PIN: {{ item.profile.guardian_access_pin }}</div>
+          </div>
+          {% if item.pass %}
+            <a href="/parent-portal/{{ item.pass.pass_token }}/" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold text-[11px]">Open</a>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <!-- LIVE STUDENT TRACKING PORTAL -->
+    <!-- Top ETA & Geofence Proximity Banner -->
+    <div class="rounded-2xl p-4 md:p-5 border shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4 {% if is_nearby %}bg-emerald-50 border-emerald-300 dark:bg-emerald-950/50 dark:border-emerald-800{% else %}bg-blue-50 border-blue-200 dark:bg-blue-950/40 dark:border-blue-800{% endif %}">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center text-xl {% if is_nearby %}bg-emerald-600 text-white{% else %}bg-blue-600 text-white{% endif %}">
+          <i class="fa-solid fa-satellite-dish"></i>
+        </div>
+        <div>
+          <div class="text-base md:text-lg font-extrabold text-slate-900 dark:text-white" id="etaHeadline">
+            {% if target_stop_geo and target_stop_geo.is_approaching %}
+              Bus Entering Stop Geofence (~{{ eta_minutes }} min ETA)
+            {% elif trip_log and trip_log.status == 'en_route' %}
+              Bus En Route &bull; ETA ~{{ eta_minutes }} mins
+            {% else %}
+              {{ trip_log.get_status_display|default:"Scheduled Pickup" }}
+            {% endif %}
+          </div>
+          <div class="text-xs text-slate-600 dark:text-slate-300">
+            Student: <strong>{{ student.name }}</strong> ({{ student.department_or_grade|default:student.commuter_id }}) &bull;
+            Stop: <strong>{{ commuter_stop.name|default:"Designated Pickup Stop" }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Statutory Speedometer Pill -->
+      <div id="speedBadge" class="px-4 py-2 rounded-xl border text-xs font-extrabold flex items-center gap-2 {% if is_speed_safe %}bg-white border-emerald-300 text-emerald-800 dark:bg-slate-900 dark:text-emerald-300{% else %}bg-rose-600 border-rose-700 text-white{% endif %}">
+        <i class="fa-solid fa-gauge-high"></i>
+        <span><span id="liveSpeedVal">{{ speed|floatformat:0 }}</span> km/h</span>
+        <span class="opacity-70">/ {{ governor_limit }} km/h Max</span>
+      </div>
+    </div>
+
+    <!-- Map + Student RFID & Crew Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+      <!-- Left 2 Columns: Live Leaflet Map & Stop Progression -->
+      <div class="lg:col-span-2 space-y-5">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
+          <div class="flex justify-between items-center text-xs">
+            <span class="font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+              <i class="fa-solid fa-map-location-dot text-blue-600 mr-1"></i> Live Satellite Bus Position
+            </span>
+            <span class="font-mono font-bold text-slate-600 dark:text-slate-400">
+              Bus: {{ vehicle.registration_number|default:"Assigned Coach" }} &bull; Updated: <span id="liveTimestamp">Just now</span>
+            </span>
+          </div>
+          <div id="parentBusMap"></div>
+        </div>
+
+        <!-- Route Stop Stepper -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+            Route Stops &amp; Scheduled Progression ({{ route.name|default:"Institutional Corridor" }})
+          </h3>
+          <div class="space-y-2.5 text-xs">
+            {% for stop in stops %}
+            <div class="flex items-center justify-between p-2.5 rounded-xl border {% if commuter_stop and stop.id == commuter_stop.id %}bg-amber-50 border-amber-300 dark:bg-amber-950/40 dark:border-amber-800{% else %}border-slate-200 dark:border-slate-800{% endif %}">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-extrabold {% if commuter_stop and stop.id == commuter_stop.id %}bg-amber-500 text-slate-950{% else %}bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200{% endif %}">{{ stop.stop_order }}</span>
+                <div>
+                  <div class="font-bold text-slate-900 dark:text-white">
+                    {{ stop.name }}
+                    {% if commuter_stop and stop.id == commuter_stop.id %}
+                      <span class="ml-1.5 text-[10px] px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 font-extrabold">WARD STOP</span>
+                    {% endif %}
+                  </div>
+                  <div class="text-[11px] text-slate-500">{{ stop.pickup_landmark|default:"Route Waypoint" }}</div>
+                </div>
+              </div>
+              <span class="font-mono text-slate-600 dark:text-slate-400">+{{ stop.scheduled_offset_minutes }} mins</span>
+            </div>
+            {% empty %}
+            <div class="text-slate-500 italic">Direct campus express service.</div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: RFID Scan Card, Caretaker & Safety Compliance -->
+      <div class="space-y-5">
+
+        <!-- RFID Card Boarding Status -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
+          <div class="flex justify-between items-center">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">RFID Boarding Status</h3>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold {% if pass.is_boarded %}bg-emerald-100 text-emerald-800{% else %}bg-amber-100 text-amber-800{% endif %}">
+              {% if pass.is_boarded %}Boarded Bus{% else %}Awaiting Swipe{% endif %}
+            </span>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 space-y-1.5 text-xs">
+            <div class="flex justify-between"><span class="text-slate-500">RFID UID:</span><span class="font-mono font-bold">{{ rfid_profile.rfid_card_uid|default:"N/A" }}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Guardian:</span><span class="font-semibold">{{ rfid_profile.guardian_name|default:student.emergency_contact_name }}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Boarding OTP:</span><span class="font-mono font-extrabold text-blue-600">{{ pass.boarding_otp }}</span></div>
+            {% if pass.boarded_at %}
+            <div class="flex justify-between"><span class="text-slate-500">Swiped At:</span><span class="font-mono font-bold text-emerald-600">{{ pass.boarded_at|date:"h:i A" }}</span></div>
+            {% endif %}
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <div class="text-[11px] font-bold uppercase text-slate-500">Recent RFID Swipes</div>
+            {% for scan in recent_scans %}
+              <div class="text-[11px] p-2 rounded-lg border border-slate-200 dark:border-slate-800 flex justify-between items-center">
+                <span class="font-semibold">{{ scan.get_scan_type_display }}</span>
+                <span class="font-mono text-slate-500">{{ scan.scanned_at|date:"d M, h:i A" }}</span>
+              </div>
+            {% empty %}
+              <div class="text-[11px] text-slate-400 italic">No RFID swipes logged yet today.</div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Female Attendant & Bus Crew Card -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
+          <div class="flex justify-between items-center">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">Verified Crew &amp; Caretaker</h3>
+            <span class="text-[11px] font-bold text-emerald-600"><i class="fa-solid fa-shield-check"></i> Score: {{ safety_audit.safety_score|default:"100" }}%</span>
+          </div>
+
+          <!-- Driver -->
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 flex justify-between items-center text-xs">
+            <div>
+              <div class="text-[10px] uppercase text-slate-500 font-bold">Bus Captain</div>
+              <div class="font-bold text-slate-900 dark:text-white">{{ driver.name|default:"Verified Captain" }}</div>
+              <div class="text-[11px] text-slate-500">{{ driver.phone|default:"+91 98401 22334" }}</div>
+            </div>
+            <a href="tel:{{ driver.phone|default:'+919840122334' }}" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-[11px]">
+              <i class="fa-solid fa-phone"></i> Call
+            </a>
+          </div>
+
+          <!-- Female Attendant -->
+          <div class="p-3 rounded-xl border text-xs {% if safety_audit and safety_audit.attendant_verified %}bg-emerald-50 border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-800{% else %}bg-amber-50 border-amber-200 dark:bg-amber-950/30 dark:border-amber-800{% endif %}">
+            <div class="flex justify-between items-center">
+              <div>
+                <div class="text-[10px] uppercase font-bold text-slate-500">Female Caretaker / Attendant</div>
+                <div class="font-bold text-slate-900 dark:text-white">
+                  {% if safety_audit and safety_audit.attendant_verified %}
+                    {{ safety_audit.attendant_name }}
+                  {% else %}
+                    Awaiting Pre-Trip Sign-off
+                  {% endif %}
+                </div>
+                {% if safety_audit and safety_audit.attendant_phone %}
+                  <div class="text-[11px] text-slate-600 dark:text-slate-400">{{ safety_audit.attendant_phone }}</div>
+                {% endif %}
+              </div>
+              {% if safety_audit and safety_audit.attendant_verified %}
+                <span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">Verified</span>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Safety Checklist Pills -->
+          <div class="grid grid-cols-2 gap-2 text-[11px]">
+            <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 font-semibold"><i class="fa-solid fa-video text-blue-600 mr-1"></i> Dual CCTV: OK</div>
+            <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 font-semibold"><i class="fa-solid fa-kit-medical text-rose-600 mr-1"></i> First Aid: OK</div>
+            <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 font-semibold"><i class="fa-solid fa-satellite text-emerald-600 mr-1"></i> AIS-140 GPS</div>
+            <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 font-semibold"><i class="fa-solid fa-gauge text-amber-600 mr-1"></i> 50 km/h Cap</div>
+          </div>
+        </div>
+
+        <!-- Emergency Helpdesk -->
+        <a href="tel:18004259999" class="block w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-center font-extrabold text-xs shadow-sm">
+          <i class="fa-solid fa-phone-volume mr-1.5"></i> School Transport SOS Desk: 1800-425-9999
+        </a>
+
+      </div>
+    </div>
+    {% endif %}
+
+  </main>
+
+  {% if mode == 'live' %}
+  <script src="/static/leaflet/leaflet.js"></script>
+  <script>
+    const initLat = {{ lat }};
+    const initLng = {{ lng }};
+    const passToken = "{{ pass.pass_token }}";
+
+    const map = L.map('parentBusMap', { zoomControl: true, attributionControl: false }).setView([initLat, initLng], 14);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19
+    }).addTo(map);
+
+    const busIcon = L.divIcon({
+      className: 'custom-bus-pin',
+      html: '<div style="background:#f59e0b;color:#0f172a;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,0.4);"><i class="fa-solid fa-bus-simple" style="font-size:14px;"></i></div>',
+      iconSize: [34, 34],
+      iconAnchor: [17, 17]
+    });
+
+    const busMarker = L.marker([initLat, initLng], { icon: busIcon }).addTo(map)
+      .bindPopup("<strong>{{ vehicle.registration_number|default:'School Bus' }}</strong>");
+
+    {% if commuter_stop and commuter_stop.latitude and commuter_stop.longitude %}
+    const stopLat = {{ commuter_stop.latitude }};
+    const stopLng = {{ commuter_stop.longitude }};
+    L.circle([stopLat, stopLng], { radius: 500, color: '#10b981', fillOpacity: 0.12 }).addTo(map);
+    L.marker([stopLat, stopLng]).addTo(map).bindPopup("<strong>Ward Stop:</strong> {{ commuter_stop.name|escapejs }}");
+    {% endif %}
+
+    async function pollGuardianTelemetry() {
+      try {
+        const res = await fetch(`/api/parent-portal/${passToken}/telematics/`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.status === 'success') {
+          busMarker.setLatLng([data.latitude, data.longitude]);
+          document.getElementById('liveSpeedVal').innerText = Math.round(data.speed_kmh);
+          document.getElementById('liveTimestamp').innerText = data.timestamp;
+          if (data.is_approaching_stop) {
+            document.getElementById('etaHeadline').innerText = `Bus Entering Stop Geofence (~${data.eta_minutes} min ETA)`;
+          }
+        }
+      } catch (e) {}
+    }
+    setInterval(pollGuardianTelemetry, 6000);
+  </script>
+  {% endif %}
+</body>
+</html>

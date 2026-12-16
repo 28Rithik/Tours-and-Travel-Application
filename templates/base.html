@@ -223,6 +223,12 @@
             <a class="unfold-nav-item {% if request.resolver_match.url_name == 'manifest_grid_default' %}is-active{% endif %}" href="{% url 'packages:manifest_grid_default' %}">
               <span>Student Manifest Grid</span>
             </a>
+            <a class="unfold-nav-item {% if 'school-safety' in request.path %}is-active{% endif %}" href="/school-safety/">
+              <span>School Bus Safety &amp; RFID</span>
+            </a>
+            <a class="unfold-nav-item {% if 'parent-portal' in request.path %}is-active{% endif %}" href="/parent-portal/">
+              <span>Parent Guardian Portal</span>
+            </a>
           </div>
         </div>
 

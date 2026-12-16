@@ -291,6 +291,12 @@ urlpatterns = [
     path('api/safety/geofence/check/', fleet_commute_views.api_safety_geofence_check, name='api-safety-geofence-check-root'),
     path('api/safety/metrics/', fleet_commute_views.api_safety_metrics, name='api-safety-metrics-root'),
 
+    # Domain 10: Institutional School & College Bus Safety + Parent Guardian Portal
+    path('school-safety/', fleet_commute_views.school_bus_safety_desk_view, name='school-safety-root'),
+    path('parent-portal/', fleet_commute_views.parent_guardian_portal_index_view, name='parent-guardian-index'),
+    path('parent-portal/<str:pass_token>/', fleet_commute_views.parent_guardian_live_view, name='parent-guardian-track'),
+    path('api/parent-portal/<str:pass_token>/telematics/', fleet_commute_views.api_parent_guardian_telematics, name='api-parent-guardian-telematics'),
+
     path('dashboard/', dashboard, name='dashboard'),
     path('auth/switch-persona/<str:username>/', switch_persona_view, name='auth-switch-persona'),
     path('staff/roles-matrix/', staff_roles_matrix_view, name='staff-roles-matrix'),
